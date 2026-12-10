@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
-  Briefcase, Landmark, Home, Users, Plus, Edit, Trash2, X, 
+  Briefcase, Landmark, Home, Users, Scale, Building2, ShieldCheck,
+  HeartHandshake, Gavel, ScrollText, Plus, Edit, Trash2, X, 
   CheckCircle2, AlertTriangle, ArrowUp, ArrowDown 
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -208,6 +209,12 @@ export const AdminPractice: React.FC = () => {
       case 'Landmark': return <Landmark className="w-5 h-5 text-[#D8CBB3]" />;
       case 'Home': return <Home className="w-5 h-5 text-[#D8CBB3]" />;
       case 'Users': return <Users className="w-5 h-5 text-[#D8CBB3]" />;
+      case 'Scale': return <Scale className="w-5 h-5 text-[#D8CBB3]" />;
+      case 'Building2': return <Building2 className="w-5 h-5 text-[#D8CBB3]" />;
+      case 'ShieldCheck': return <ShieldCheck className="w-5 h-5 text-[#D8CBB3]" />;
+      case 'HeartHandshake': return <HeartHandshake className="w-5 h-5 text-[#D8CBB3]" />;
+      case 'Gavel': return <Gavel className="w-5 h-5 text-[#D8CBB3]" />;
+      case 'ScrollText': return <ScrollText className="w-5 h-5 text-[#D8CBB3]" />;
       default: return <Briefcase className="w-5 h-5 text-[#D8CBB3]" />;
     }
   };
@@ -329,8 +336,14 @@ export const AdminPractice: React.FC = () => {
                   >
                     <option value="Briefcase">Maleta (Trabalhista/Comercial)</option>
                     <option value="Landmark">Tribunal (Tributário)</option>
+                    <option value="Gavel">Martelo (Penal / Contencioso)</option>
+                    <option value="Building2">Corporativo (Empresarial)</option>
                     <option value="Home">Casa (Imobiliário/Civil)</option>
-                    <option value="Users">Pessoas (Família/Terceiro Setor)</option>
+                    <option value="ShieldCheck">Escudo (Consumidor / Compliance)</option>
+                    <option value="HeartHandshake">Parceria (Terceiro Setor)</option>
+                    <option value="ScrollText">Estatuto (Sindical / Servidores)</option>
+                    <option value="Scale">Balança (Direito Geral)</option>
+                    <option value="Users">Pessoas (Família / Equipes)</option>
                   </select>
                 </div>
                 <div className="md:col-span-2">

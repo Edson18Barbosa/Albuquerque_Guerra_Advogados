@@ -96,20 +96,35 @@ export const Team: React.FC = () => {
           </p>
         </div>
 
-        {/* Team Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {/* Team Grid - dynamically centered and balanced for any number of members */}
+        <div
+          className={
+            team.length === 1
+              ? 'grid grid-cols-1 max-w-md mx-auto gap-8'
+              : team.length === 2 || team.length === 4
+              ? 'grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-8 lg:gap-10'
+              : 'flex flex-wrap justify-center gap-8'
+          }
+        >
           {team.map((member) => (
             <div
               key={member.id}
               onClick={() => setSelectedMember(member)}
-              className="rounded-2xl bg-[#151f1f] border border-[#D8CBB3]/25 hover:border-[#D8CBB3]/70 transition-all duration-500 overflow-hidden flex flex-col justify-between group shadow-2xl hover:-translate-y-2 relative cursor-pointer"
+              className={`rounded-2xl bg-gradient-to-b from-[#172222] to-[#111919] border border-[#D8CBB3]/25 hover:border-[#D8CBB3]/65 ring-1 ring-inset ring-white/[0.03] transition-all duration-500 overflow-hidden flex flex-col justify-between group shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] hover:shadow-[0_28px_65px_-18px_rgba(216,203,179,0.14)] hover:-translate-y-2 relative cursor-pointer ${
+                team.length !== 1 && team.length !== 2 && team.length !== 4
+                  ? 'w-full md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1.34rem)]'
+                  : 'w-full'
+              }`}
             >
+              {/* Top champagne hairline accent */}
+              <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/50 to-transparent z-30 opacity-60 group-hover:opacity-100 transition-opacity" />
+
               {/* Glow accent on hover */}
               <div className="absolute inset-0 bg-[#D8CBB3]/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
 
               {/* Image Container */}
-              <div className="relative h-96 overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-t from-[#151f1f] via-transparent to-transparent z-10 opacity-80" />
+              <div className={`relative overflow-hidden ${team.length === 2 ? 'h-[26rem]' : 'h-96'}`}>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#151f1f] via-[#151f1f]/15 to-transparent z-10 opacity-90" />
                 <img
                   src={member.image}
                   alt={member.name}
