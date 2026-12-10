@@ -3,18 +3,48 @@ import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from 'lucide-react';
 import { getSiteSettings, fetchSiteSettingsAsync, SiteSettings } from '../lib/settingsHelper';
 import { supabase } from '../lib/supabase';
 
+const DEFAULT_AREAS = [
+  'Trabalhista e Previdenciário',
+  'Tributário',
+  'Civil e Imobiliário',
+  'Consumidor',
+  'Terceiro Setor',
+  'Outro assunto',
+];
+
 export const Contact: React.FC = () => {
   const [settings, setSettings] = useState<SiteSettings>(getSiteSettings());
+  const [areaOptions, setAreaOptions] = useState<string[]>(DEFAULT_AREAS);
 
   useEffect(() => {
     fetchSiteSettingsAsync().then(setSettings);
+
+    // Load practice areas dynamically so the select always reflects the firm's current specialties
+    supabase
+      .from('practice_areas')
+      .select('title, number')
+      .order('number', { ascending: true })
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          const titles = data.map((item: any) => item.title).filter(Boolean);
+          if (titles.length > 0) {
+            const combined = [...titles, 'Outro assunto'];
+            setAreaOptions(combined);
+            setFormData((prev) => ({
+              ...prev,
+              area: combined.includes(prev.area) ? prev.area : titles[0],
+            }));
+          }
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    area: 'Trabalhista e Previdenciário',
+    area: DEFAULT_AREAS[0],
     message: '',
     privacy: false,
   });
@@ -25,7 +55,7 @@ export const Contact: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || !formData.email || !formData.phone || !formData.message) {
+    if (!formData.name.trim() || !formData.email.trim() || !formData.phone.trim() || !formData.message.trim()) {
       setError('Por favor, preencha todos os campos obrigatórios (*).');
       return;
     }
@@ -36,63 +66,141 @@ export const Contact: React.FC = () => {
     setError('');
     setIsSending(true);
 
-    // Save lead submission locally and to Supabase with the dynamically configured notification email
     try {
-      const destinationEmail = (settings && (settings.contact_notification_email || settings.contact_email)) || 'contato@albuquerqueguerra.adv.br';
+      // Always fetch the freshest notification email from Supabase before dispatching
+      const latestSettings = await fetchSiteSettingsAsync().catch(() => settings);
+      const destinationEmail =
+        (latestSettings && (latestSettings.contact_notification_email || latestSettings.contact_email)) ||
+        'contato@albuquerqueguerra.adv.br';
+
       const newSubmission = {
         id: 'msg-' + Date.now(),
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phone,
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim(),
         area: formData.area,
-        message: formData.message,
+        message: formData.message.trim(),
         sent_to_email: destinationEmail,
         created_at: new Date().toISOString()
       };
 
       // 1. Save to Supabase site_contact_messages table
-      try {
-        await supabase.from('site_contact_messages').insert(newSubmission);
-      } catch (dbErr) {
-        console.warn('Could not save contact message to Supabase:', dbErr);
-      }
+      const supabasePromise = (async () => {
+        try {
+          const { error: dbError } = await supabase.from('site_contact_messages').insert(newSubmission);
+          if (dbError) {
+            console.warn('Could not save contact message to Supabase:', dbError.message);
+            return false;
+          }
+          return true;
+        } catch (dbErr) {
+          console.warn('Could not save contact message to Supabase:', dbErr);
+          return false;
+        }
+      })();
 
       // 2. Save locally as fallback cache
-      const existing = localStorage.getItem('albuquerque_guerra_contact_messages');
-      const list = existing ? JSON.parse(existing) : [];
-      list.unshift(newSubmission);
-      localStorage.setItem('albuquerque_guerra_contact_messages', JSON.stringify(list));
-
-      // 3. Dispatch real email to the configured notification inbox
       try {
-        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(destinationEmail)}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            _subject: `Novo Contato do Site: ${formData.name} (${formData.area})`,
-            _replyto: formData.email,
-            _template: 'table',
-            'Nome Completo': formData.name,
-            'E-mail': formData.email,
-            'Telefone / WhatsApp': formData.phone,
-            'Área de Interesse': formData.area,
-            'Mensagem': formData.message,
-            'Data de Envio': new Date().toLocaleString('pt-BR')
-          })
-        });
-      } catch (emailErr) {
-        console.warn('Direct email dispatch notification error:', emailErr);
+        const existing = localStorage.getItem('albuquerque_guerra_contact_messages');
+        const list = existing ? JSON.parse(existing) : [];
+        list.unshift(newSubmission);
+        localStorage.setItem('albuquerque_guerra_contact_messages', JSON.stringify(list));
+      } catch {}
+
+      // 3. Submit to Netlify Forms (native form capture & email notifications)
+      const netlifyFormPromise = (async () => {
+        try {
+          const formBody = new URLSearchParams({
+            'form-name': 'contato',
+            subject: `Novo Contato do Site: ${newSubmission.name} (${newSubmission.area})`,
+            'bot-field': '',
+            name: newSubmission.name,
+            email: newSubmission.email,
+            phone: newSubmission.phone,
+            area: newSubmission.area,
+            message: newSubmission.message,
+            sent_to_email: destinationEmail,
+          }).toString();
+
+          const res = await fetch('/__forms.html', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formBody,
+          });
+          return res.ok;
+        } catch (nfErr) {
+          console.warn('Netlify Forms submission skipped/unavailable:', nfErr);
+          return false;
+        }
+      })();
+
+      // 4. Dispatch email via Netlify Function (/api/send-contact-email) with direct fallback on localhost
+      const emailDispatchPromise = (async () => {
+        try {
+          const res = await fetch('/api/send-contact-email', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify(newSubmission),
+          });
+          if (res.ok) {
+            const result = await res.json().catch(() => ({}));
+            return Boolean(result?.delivered || result?.ok);
+          }
+        } catch {}
+
+        // Fallback for local dev where Netlify Functions are not mounted on Vite port
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 12000);
+          const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(destinationEmail)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              _subject: `Novo Contato do Site: ${newSubmission.name} (${newSubmission.area})`,
+              _replyto: newSubmission.email,
+              _captcha: 'false',
+              _template: 'table',
+              'Nome Completo': newSubmission.name,
+              'E-mail': newSubmission.email,
+              'Telefone / WhatsApp': newSubmission.phone,
+              'Área de Interesse': newSubmission.area,
+              Mensagem: newSubmission.message,
+              'Data de Envio': new Date().toLocaleString('pt-BR'),
+            }),
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
+          return res.ok;
+        } catch (emailErr) {
+          console.warn('Direct email dispatch fallback error:', emailErr);
+          return false;
+        }
+      })();
+
+      const [savedDb, sentNetlifyForm, sentEmailApi] = await Promise.all([
+        supabasePromise,
+        netlifyFormPromise,
+        emailDispatchPromise,
+      ]);
+
+      if (!savedDb && !sentNetlifyForm && !sentEmailApi) {
+        setError('Não foi possível registrar o envio no momento. Por favor, tente novamente ou entre em contato via WhatsApp.');
+        return;
       }
+
+      setSubmitted(true);
     } catch (err) {
       console.warn('Error recording message:', err);
+      setError('Ocorreu um erro ao enviar sua mensagem. Tente novamente em instantes.');
     } finally {
       setIsSending(false);
     }
-
-    setSubmitted(true);
   };
 
   return (
@@ -202,7 +310,20 @@ export const Contact: React.FC = () => {
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form
+                  name="contato"
+                  method="POST"
+                  data-netlify="true"
+                  netlify-honeypot="bot-field"
+                  onSubmit={handleSubmit}
+                  className="space-y-6"
+                >
+                  <input type="hidden" name="form-name" value="contato" />
+                  <p className="hidden">
+                    <label>
+                      Não preencha este campo: <input name="bot-field" />
+                    </label>
+                  </p>
                   <div>
                     <h3 className="text-2xl font-serif text-[#FFFDF8] mb-2">Envie sua Mensagem</h3>
                     <p className="text-[#F6F3EC]/70 text-sm font-light">
@@ -223,6 +344,7 @@ export const Contact: React.FC = () => {
                       </label>
                       <input
                         type="text"
+                        name="name"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         required
@@ -237,6 +359,7 @@ export const Contact: React.FC = () => {
                       </label>
                       <input
                         type="email"
+                        name="email"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         required
@@ -253,6 +376,7 @@ export const Contact: React.FC = () => {
                       </label>
                       <input
                         type="tel"
+                        name="phone"
                         value={formData.phone}
                         onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                         required
@@ -266,16 +390,16 @@ export const Contact: React.FC = () => {
                         Área de Interesse
                       </label>
                       <select
+                        name="area"
                         value={formData.area}
                         onChange={(e) => setFormData({ ...formData, area: e.target.value })}
                         className="w-full bg-[#151f1f] border border-[#D8CBB3]/20 rounded-xl py-3 px-4 text-[#F6F3EC] focus:outline-none focus:border-[#D8CBB3] transition-colors"
                       >
-                        <option value="Trabalhista e Previdenciário">Trabalhista e Previdenciário</option>
-                        <option value="Tributário">Tributário</option>
-                        <option value="Civil e Imobiliário">Civil e Imobiliário</option>
-                        <option value="Consumidor">Consumidor</option>
-                        <option value="Terceiro Setor">Terceiro Setor</option>
-                        <option value="Outro assunto">Outro assunto</option>
+                        {areaOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {opt}
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
@@ -285,6 +409,7 @@ export const Contact: React.FC = () => {
                       Mensagem *
                     </label>
                     <textarea
+                      name="message"
                       rows={4}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
