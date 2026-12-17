@@ -93,9 +93,11 @@ export const Gallery: React.FC = () => {
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 pb-8 border-b border-[#D8CBB3]/20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 pb-8 border-b border-[#D8CBB3]/20 relative">
+          <div className="absolute bottom-0 left-0 w-32 h-[1px] bg-gradient-to-r from-[#D8CBB3] to-transparent" />
           <div>
-            <span className="text-[#D8CBB3] font-serif text-sm tracking-widest block mb-3">
+            <span className="inline-flex items-center gap-2 text-[#D8CBB3] font-serif text-xs sm:text-sm tracking-[0.22em] uppercase mb-3">
+              <span className="w-6 h-[1px] bg-[#D8CBB3]/60" />
               08 / GALERIA INSTITUCIONAL
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#FFFDF8] font-light max-w-2xl leading-tight">

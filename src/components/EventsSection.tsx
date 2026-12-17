@@ -53,8 +53,13 @@ export const EventsSection: React.FC = () => {
   return (
     <section id="eventos" className="py-32 bg-[#101616] relative border-t border-[#D8CBB3]/10">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="mb-16">
-          <h2 className="text-3xl md:text-5xl font-serif text-[#FFFDF8] mb-6">Eventos e conhecimento em movimento.</h2>
+        <div className="mb-16 pb-8 border-b border-[#D8CBB3]/20 relative">
+          <div className="absolute bottom-0 left-0 w-32 h-[1px] bg-gradient-to-r from-[#D8CBB3] to-transparent" />
+          <span className="inline-flex items-center gap-2 text-[#D8CBB3] font-serif text-xs sm:text-sm tracking-[0.22em] uppercase mb-3">
+            <span className="w-6 h-[1px] bg-[#D8CBB3]/60" />
+            07 / EVENTOS E CONHECIMENTO
+          </span>
+          <h2 className="text-3xl md:text-5xl font-serif text-[#FFFDF8] font-light mb-4">Eventos e conhecimento em movimento.</h2>
           <p className="text-[#F6F3EC]/70 text-lg max-w-2xl font-light">
             Encontros, palestras e iniciativas que conectam conhecimento jurídico, inovação e impacto positivo.
           </p>

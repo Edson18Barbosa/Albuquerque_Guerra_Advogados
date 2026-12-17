@@ -60,7 +60,8 @@ export const MissionVision: React.FC = () => {
         </div>
 
         {/* Content Display Card */}
-        <div className="p-8 md:p-14 rounded-3xl bg-[#151f1f]/90 border border-[#D8CBB3]/30 shadow-2xl relative overflow-hidden animate-fadeIn">
+        <div className="p-8 md:p-14 rounded-3xl bg-gradient-to-br from-[#172222]/95 via-[#131c1c]/95 to-[#0e1515]/95 border border-[#D8CBB3]/30 ring-1 ring-inset ring-white/[0.03] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] relative overflow-hidden animate-fadeIn">
+          <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/50 to-transparent" />
           
           {activeMode === 'missao' ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
-import { Routes, Route, Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Logo } from '../../components/Logo';
+import { supabase } from '../../lib/supabase';
 import { 
   LayoutDashboard, Palette, Home, Building2, Briefcase, 
   Heart, Target, Workflow, Users, Image as ImageIcon, 
@@ -26,7 +27,37 @@ import { AdminUsers } from './AdminUsers';
 
 export const AdminDashboard: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [counts, setCounts] = useState({ team: 2, practice: 4, gallery: 4 });
   const location = useLocation();
+
+  const sessionRaw = typeof window !== 'undefined' ? localStorage.getItem('albuquerque_guerra_admin_session') : null;
+  let sessionUser: { name?: string } | null = null;
+  try {
+    sessionUser = sessionRaw ? JSON.parse(sessionRaw) : null;
+  } catch {}
+
+  useEffect(() => {
+    if (!sessionUser) return;
+    const loadCounts = async () => {
+      try {
+        const [teamRes, practiceRes, galleryRes] = await Promise.all([
+          supabase.from('team_members').select('id', { count: 'exact', head: true }),
+          supabase.from('practice_areas').select('id', { count: 'exact', head: true }),
+          supabase.from('site_gallery').select('id', { count: 'exact', head: true }),
+        ]);
+        setCounts({
+          team: teamRes.count ?? 2,
+          practice: practiceRes.count ?? 4,
+          gallery: galleryRes.count ?? 4,
+        });
+      } catch {}
+    };
+    loadCounts();
+  }, []);
+
+  if (!sessionUser) {
+    return <Navigate to="/admin/login" replace />;
+  }
 
   const menuItems = [
     { name: 'Visão geral', path: '/admin', icon: LayoutDashboard },
@@ -49,7 +80,8 @@ export const AdminDashboard: React.FC = () => {
   ];
 
   const handleLogout = () => {
-    window.location.href = '/';
+    localStorage.removeItem('albuquerque_guerra_admin_session');
+    window.location.href = '/admin/login';
   };
 
   return (
@@ -146,16 +178,15 @@ export const AdminDashboard: React.FC = () => {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <DashboardCard title="Status do Site" value="Online" icon={Globe} highlight />
-                    <DashboardCard title="Profissionais" value="3" icon={Users} />
-                    <DashboardCard title="Áreas de Atuação" value="4" icon={Briefcase} />
-                    <DashboardCard title="Imagens na Galeria" value="4" icon={ImageIcon} />
+                    <DashboardCard title="Profissionais" value={String(counts.team)} icon={Users} />
+                    <DashboardCard title="Áreas de Atuação" value={String(counts.practice)} icon={Briefcase} />
+                    <DashboardCard title="Imagens na Galeria" value={String(counts.gallery)} icon={ImageIcon} />
                   </div>
 
                   <div className="p-8 border border-[#D8CBB3]/20 rounded-2xl bg-white/5 mt-8">
                     <h3 className="text-xl font-serif text-[#FFFDF8] mb-4">Módulos do Sistema</h3>
                     <p className="text-[#F6F3EC]/70 text-sm leading-relaxed mb-6">
-                      A interface inicial foi criada. Na próxima etapa, integraremos o painel com o banco de dados (Supabase/Firebase) 
-                      para permitir o armazenamento real das informações, o upload de mídias e a edição de todas as seções.
+                      Todos os módulos do painel estão integrados ao banco de dados para edição em tempo real da equipe, áreas de atuação, valores, forma de atuação, eventos, galeria e contatos.
                     </p>
                     <Link to="/admin/home" className="px-6 py-3 bg-[#D8CBB3] text-[#101616] font-semibold rounded-xl hover:bg-[#FFFDF8] transition-colors inline-block">
                       Editar página inicial

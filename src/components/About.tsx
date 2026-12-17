@@ -43,9 +43,11 @@ export const About: React.FC = () => {
       <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
         
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 pb-8 border-b border-[#D8CBB3]/20">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 pb-8 border-b border-[#D8CBB3]/20 relative">
+          <div className="absolute bottom-0 left-0 w-32 h-[1px] bg-gradient-to-r from-[#D8CBB3] to-transparent" />
           <div>
-            <span className="text-[#D8CBB3] font-serif text-sm tracking-widest block mb-3">
+            <span className="inline-flex items-center gap-2 text-[#D8CBB3] font-serif text-xs sm:text-sm tracking-[0.22em] uppercase mb-3">
+              <span className="w-6 h-[1px] bg-[#D8CBB3]/60" />
               {settings.about_subtitle}
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif text-[#FFFDF8] font-light max-w-2xl leading-tight">
@@ -112,14 +114,15 @@ export const About: React.FC = () => {
             return (
               <div
                 key={ind.title}
-                className="p-8 rounded-2xl bg-[#101616]/60 border border-[#D8CBB3]/15 hover:border-[#D8CBB3]/40 transition-all duration-300 group flex flex-col justify-between"
+                className="p-8 rounded-2xl bg-gradient-to-b from-[#111818]/90 to-[#0c1212]/90 border border-[#D8CBB3]/18 hover:border-[#D8CBB3]/50 ring-1 ring-inset ring-white/[0.03] transition-all duration-500 group flex flex-col justify-between shadow-[0_18px_45px_-20px_rgba(0,0,0,0.7)] hover:-translate-y-1 relative overflow-hidden"
               >
+                <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/35 to-transparent opacity-40 group-hover:opacity-100 transition-opacity duration-500" />
                 <div>
                   <div className="flex items-center justify-between mb-6">
-                    <div className="w-12 h-12 rounded-xl bg-[#374544] border border-[#D8CBB3]/30 flex items-center justify-center text-[#D8CBB3] group-hover:scale-110 transition-transform">
-                      <Icon className="w-6 h-6" />
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#374544] to-[#1e2727] border border-[#D8CBB3]/30 flex items-center justify-center text-[#D8CBB3] group-hover:scale-105 group-hover:bg-[#D8CBB3] group-hover:from-[#D8CBB3] group-hover:to-[#e7dcc7] group-hover:text-[#101616] transition-all duration-300 shadow-md">
+                      <Icon className="w-5 h-5" />
                     </div>
-                    <span className="font-serif text-xl text-[#D8CBB3]/40 group-hover:text-[#D8CBB3] transition-colors">
+                    <span className="font-serif text-2xl text-[#D8CBB3]/25 group-hover:text-[#D8CBB3]/70 transition-colors">
                       0{idx + 1}
                     </span>
                   </div>
@@ -130,9 +133,9 @@ export const About: React.FC = () => {
                     {ind.description}
                   </p>
                 </div>
-                <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-xs text-[#D8CBB3]/70">
-                  <Logo variant="horizontal" className="h-5 object-contain" />
-                  <span>→</span>
+                <div className="mt-6 pt-4 border-t border-[#D8CBB3]/10 flex items-center justify-between text-xs text-[#D8CBB3]/70">
+                  <Logo variant="horizontal" className="h-4 object-contain opacity-45 group-hover:opacity-75 transition-opacity" />
+                  <span className="group-hover:translate-x-1 transition-transform">→</span>
                 </div>
               </div>
             );

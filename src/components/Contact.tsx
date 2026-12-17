@@ -20,11 +20,13 @@ export const Contact: React.FC = () => {
     fetchSiteSettingsAsync().then(setSettings);
 
     // Load practice areas dynamically so the select always reflects the firm's current specialties
-    supabase
-      .from('practice_areas')
-      .select('title, number')
-      .order('number', { ascending: true })
-      .then(({ data }) => {
+    const loadAreas = async () => {
+      try {
+        const { data } = await supabase
+          .from('practice_areas')
+          .select('title, number')
+          .order('number', { ascending: true });
+
         if (data && data.length > 0) {
           const titles = data.map((item: any) => item.title).filter(Boolean);
           if (titles.length > 0) {
@@ -36,8 +38,9 @@ export const Contact: React.FC = () => {
             }));
           }
         }
-      })
-      .catch(() => {});
+      } catch {}
+    };
+    loadAreas();
   }, []);
 
   const [formData, setFormData] = useState({

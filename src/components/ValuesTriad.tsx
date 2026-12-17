@@ -169,7 +169,8 @@ export const ValuesTriad: React.FC = () => {
         </div>
 
         {/* Active Value Showcase Card */}
-        <div className="p-8 md:p-12 rounded-3xl bg-[#101616]/90 border border-[#D8CBB3]/30 shadow-2xl relative overflow-hidden animate-fadeIn">
+        <div className="p-8 md:p-12 rounded-3xl bg-gradient-to-br from-[#121a1a] via-[#101616] to-[#0c1212] border border-[#D8CBB3]/30 ring-1 ring-inset ring-white/[0.03] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.8)] relative overflow-hidden animate-fadeIn">
+          <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/50 to-transparent" />
           <div className="absolute top-0 right-0 p-8 opacity-10 text-[#D8CBB3] pointer-events-none hidden md:block">
             <span className="font-serif text-9xl font-bold">{currentVal.number}</span>
           </div>
