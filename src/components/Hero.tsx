@@ -87,12 +87,12 @@ export const Hero: React.FC = () => {
               <div className="flex flex-col sm:px-2 sm:border-r sm:border-[#D8CBB3]/15">
                 <span className="text-[#D8CBB3]/60 font-serif italic text-xs tracking-widest mb-1">II.</span>
                 <span className="text-[#FFFDF8] font-serif text-2xl font-light tracking-wide">Consultivo</span>
-                <span className="text-[#F6F3EC]/60 text-xs mt-1 font-light">Prevenção e segurança jurídica</span>
+                <span className="text-[#F6F3EC]/60 text-xs mt-1 font-light">Decisões orientadas</span>
               </div>
               <div className="flex flex-col sm:pl-2">
                 <span className="text-[#D8CBB3]/60 font-serif italic text-xs tracking-widest mb-1">III.</span>
-                <span className="text-[#FFFDF8] font-serif text-2xl font-light tracking-wide">Ética</span>
-                <span className="text-[#F6F3EC]/60 text-xs mt-1 font-light">Transparência constante</span>
+                <span className="text-[#FFFDF8] font-serif text-2xl font-light tracking-wide">Conformidade</span>
+                <span className="text-[#F6F3EC]/60 text-xs mt-1 font-light">Prevenção e segurança jurídica</span>
               </div>
             </div>
 
