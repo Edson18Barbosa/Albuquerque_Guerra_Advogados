@@ -86,14 +86,18 @@ export const AdminSEO: React.FC = () => {
         </div>
 
         <div className="space-y-4 pt-4 border-t border-white/5">
-          <h3 className="text-sm font-semibold tracking-wider text-[#D8CBB3] uppercase border-b border-white/5 pb-2">Redes Sociais</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="flex items-center justify-between border-b border-white/5 pb-2">
+            <h3 className="text-sm font-semibold tracking-wider text-[#D8CBB3] uppercase">Redes Sociais</h3>
+            <span className="text-[11px] text-[#F6F3EC]/50">O WhatsApp é gerenciado na aba Contato</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-[#F6F3EC]/70 uppercase tracking-wider mb-1.5">Instagram</label>
               <input 
                 type="text"
                 value={settings.social_instagram}
                 onChange={(e) => setSettings({ ...settings, social_instagram: e.target.value })}
+                placeholder="https://instagram.com/albuquerqueguerra"
                 className="w-full bg-[#101616] border border-white/10 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-[#D8CBB3]/50 text-[#F6F3EC]"
               />
             </div>
@@ -103,15 +107,7 @@ export const AdminSEO: React.FC = () => {
                 type="text"
                 value={settings.social_linkedin}
                 onChange={(e) => setSettings({ ...settings, social_linkedin: e.target.value })}
-                className="w-full bg-[#101616] border border-white/10 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-[#D8CBB3]/50 text-[#F6F3EC]"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-[#F6F3EC]/70 uppercase tracking-wider mb-1.5">Facebook</label>
-              <input 
-                type="text"
-                value={settings.social_facebook}
-                onChange={(e) => setSettings({ ...settings, social_facebook: e.target.value })}
+                placeholder="https://linkedin.com/company/albuquerqueguerra"
                 className="w-full bg-[#101616] border border-white/10 rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-[#D8CBB3]/50 text-[#F6F3EC]"
               />
             </div>

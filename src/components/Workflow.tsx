@@ -264,7 +264,7 @@ export const Workflow: React.FC = () => {
                       {step.title}
                     </h3>
                     <div className="w-8 group-hover:w-14 h-[1px] bg-[#D8CBB3]/40 group-hover:bg-[#D8CBB3] transition-all duration-500" />
-                    <p className="text-sm text-[#F6F3EC]/75 leading-relaxed font-light">
+                    <p className="text-sm text-[#F6F3EC]/75 leading-relaxed font-light text-justify">
                       {step.description}
                     </p>
                   </div>

@@ -190,7 +190,7 @@ export const ValuesTriad: React.FC = () => {
                 "{currentVal.subtitle}"
               </p>
 
-              <p className="text-[#F6F3EC]/90 text-lg font-light leading-relaxed">
+              <p className="text-[#F6F3EC]/90 text-lg font-light leading-relaxed text-justify">
                 {currentVal.summary}
               </p>
 

@@ -13,6 +13,7 @@ import { Gallery } from '../components/Gallery';
 import { FinalCTA } from '../components/FinalCTA';
 import { Contact } from '../components/Contact';
 import { Footer } from '../components/Footer';
+import { WhatsAppFloat } from '../components/SocialIcons';
 
 export const HomePage: React.FC = () => {
   return (
@@ -33,6 +34,7 @@ export const HomePage: React.FC = () => {
         <Contact />
       </main>
       <Footer />
+      <WhatsAppFloat />
     </div>
   );
 };

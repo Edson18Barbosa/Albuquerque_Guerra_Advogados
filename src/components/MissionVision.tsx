@@ -75,7 +75,7 @@ export const MissionVision: React.FC = () => {
                   Vantajosidade e impacto positivo para o cliente.
                 </h3>
 
-                <div className="space-y-4 text-[#F6F3EC]/90 text-base md:text-lg font-light leading-relaxed whitespace-pre-line">
+                <div className="space-y-4 text-[#F6F3EC]/90 text-base md:text-lg font-light leading-relaxed whitespace-pre-line text-justify">
                   <p>{settings.mission_text}</p>
                 </div>
 
@@ -114,7 +114,7 @@ export const MissionVision: React.FC = () => {
                   A advocacia como instrumento de transformação positiva da sociedade.
                 </h3>
 
-                <div className="space-y-4 text-[#F6F3EC]/90 text-base md:text-lg font-light leading-relaxed whitespace-pre-line">
+                <div className="space-y-4 text-[#F6F3EC]/90 text-base md:text-lg font-light leading-relaxed whitespace-pre-line text-justify">
                   <p>{settings.vision_text}</p>
                 </div>
 
@@ -171,7 +171,7 @@ export const MissionVision: React.FC = () => {
                     : 'Transformação social através da excelência jurídica.'}
                 </h4>
 
-                <div className="text-base text-[#F6F3EC]/90 font-light leading-relaxed whitespace-pre-line space-y-4">
+                <div className="text-base text-[#F6F3EC]/90 font-light leading-relaxed whitespace-pre-line space-y-4 text-justify">
                   <p>
                     {activeMode === 'missao' ? settings.mission_text : settings.vision_text}
                   </p>

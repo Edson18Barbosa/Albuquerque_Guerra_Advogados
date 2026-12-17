@@ -97,7 +97,7 @@ export const EventDetailsPage: React.FC = () => {
             <div className="lg:col-span-2 space-y-10">
               <div className="prose prose-invert prose-p:text-[#F6F3EC]/80 prose-headings:text-[#FFFDF8] prose-headings:font-serif">
                 <h2 className="text-2xl font-serif text-[#FFFDF8] mb-4">Sobre o evento</h2>
-                <p className="text-lg leading-relaxed">{event.full_description || event.short_description}</p>
+                <p className="text-lg leading-relaxed text-justify whitespace-pre-line">{event.full_description || event.short_description}</p>
               </div>
 
               {event.address && (

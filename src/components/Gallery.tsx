@@ -115,8 +115,9 @@ export const Gallery: React.FC = () => {
             <div
               key={item.id}
               onClick={() => setActiveImage(item.image)}
-              className={`relative rounded-2xl overflow-hidden group cursor-pointer border border-[#D8CBB3]/20 shadow-xl ${item.span}`}
+              className={`relative rounded-2xl overflow-hidden group cursor-pointer border border-[#D8CBB3]/25 hover:border-[#D8CBB3]/65 ring-1 ring-inset ring-white/[0.04] shadow-[0_20px_50px_-20px_rgba(0,0,0,0.85)] transition-all duration-500 ${item.span}`}
             >
+              <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/45 to-transparent z-20 opacity-50 group-hover:opacity-100 transition-opacity" />
               <img
                 src={item.image}
                 alt={item.title}

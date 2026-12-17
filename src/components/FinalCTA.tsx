@@ -1,7 +1,15 @@
-import React from 'react';
-import { ArrowRight, Mail, Phone } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowRight, Mail } from 'lucide-react';
+import { getSiteSettings, fetchSiteSettingsAsync, getWhatsAppUrl, SiteSettings } from '../lib/settingsHelper';
+import { WhatsAppIcon } from './SocialIcons';
 
 export const FinalCTA: React.FC = () => {
+  const [settings, setSettings] = useState<SiteSettings>(getSiteSettings());
+
+  useEffect(() => {
+    fetchSiteSettingsAsync().then(setSettings);
+  }, []);
+
   return (
     <section className="py-24 md:py-32 bg-[#101616] relative overflow-hidden text-center">
       {/* Background ambient lighting */}
@@ -42,19 +50,21 @@ export const FinalCTA: React.FC = () => {
             </a>
 
             <a
-              href="mailto:contato@albuquerqueguerra.adv.br"
+              href={getWhatsAppUrl(settings?.contact_whatsapp)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-8 py-4 rounded-xl bg-[#374544]/60 hover:bg-[#374544] text-[#FFFDF8] font-medium text-base transition-all border border-[#D8CBB3]/35 hover:border-[#D8CBB3] flex items-center gap-3 group"
+            >
+              <WhatsAppIcon className="w-5 h-5 text-[#D8CBB3]" />
+              <span>Conversar no WhatsApp</span>
+            </a>
+
+            <a
+              href={`mailto:${settings?.contact_email || 'contato@albuquerqueguerra.adv.br'}`}
               className="px-8 py-4 rounded-xl bg-[#374544]/50 hover:bg-[#374544]/85 text-[#F6F3EC] font-medium text-base transition-all border border-[#D8CBB3]/30 hover:border-[#D8CBB3]/70 flex items-center gap-3"
             >
               <Mail className="w-5 h-5 text-[#D8CBB3]" />
               <span>Enviar um e-mail</span>
-            </a>
-
-            <a
-              href="tel:8130718988"
-              className="px-8 py-4 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] text-[#D8CBB3] font-medium text-base transition-all border border-white/10 hover:border-[#D8CBB3]/30 flex items-center gap-3"
-            >
-              <Phone className="w-5 h-5" />
-              <span>Ligar (81) 3071-8988</span>
             </a>
           </div>
         </div>

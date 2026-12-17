@@ -150,3 +150,19 @@ export const saveSiteSettings = async (settings: Partial<SiteSettings>): Promise
   return updated;
 };
 
+export const getWhatsAppUrl = (
+  phone?: string,
+  message = 'Olá! Gostaria de conversar com a equipe do Albuquerque Guerra Advogados.'
+): string => {
+  const digitsRaw = (phone || defaultSettings.contact_whatsapp).replace(/\D/g, '');
+  const digits = digitsRaw.length === 10 || digitsRaw.length === 11 ? `55${digitsRaw}` : digitsRaw;
+  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+};
+
+export const normalizeSocialUrl = (url?: string): string => {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return trimmed;
+  return `https://${trimmed.replace(/^\/+/, '')}`;
+};
+

@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowUp, Phone, Mail, MapPin } from 'lucide-react';
+import { ArrowUp, Phone, Mail, MapPin, ArrowUpRight } from 'lucide-react';
 import { Logo } from './Logo';
-import { getSiteSettings, fetchSiteSettingsAsync, SiteSettings } from '../lib/settingsHelper';
+import {
+  getSiteSettings,
+  fetchSiteSettingsAsync,
+  getWhatsAppUrl,
+  normalizeSocialUrl,
+  SiteSettings,
+} from '../lib/settingsHelper';
+import { InstagramIcon, LinkedinIcon, WhatsAppIcon } from './SocialIcons';
 
 export const Footer: React.FC = () => {
   const [settings, setSettings] = useState<SiteSettings>(getSiteSettings());
@@ -28,12 +35,56 @@ export const Footer: React.FC = () => {
             </p>
 
             <div className="pt-2">
-              <span className="text-xs text-[#D8CBB3] font-semibold uppercase tracking-wider block mb-1">
+              <span className="text-xs text-[#D8CBB3] font-semibold uppercase tracking-wider block">
                 Recife • Pernambuco
               </span>
-              <p className="text-xs text-[#F6F3EC]/60">
-                Atuação em tribunais estaduais, federais e superiores.
-              </p>
+            </div>
+
+            {/* Social Links: Instagram, LinkedIn and WhatsApp */}
+            <div className="pt-3 flex flex-wrap items-center gap-2.5">
+              {settings?.social_instagram && (
+                <a
+                  href={normalizeSocialUrl(settings.social_instagram)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  title="Instagram"
+                  className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#121919] border border-[#D8CBB3]/25 hover:border-[#D8CBB3] text-[#D8CBB3] hover:text-[#FFFDF8] transition-all duration-300 hover:-translate-y-0.5"
+                >
+                  <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-[11px] uppercase tracking-[0.16em] font-medium">
+                    Instagram
+                  </span>
+                </a>
+              )}
+              {settings?.social_linkedin && (
+                <a
+                  href={normalizeSocialUrl(settings.social_linkedin)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  title="LinkedIn"
+                  className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#121919] border border-[#D8CBB3]/25 hover:border-[#D8CBB3] text-[#D8CBB3] hover:text-[#FFFDF8] transition-all duration-300 hover:-translate-y-0.5"
+                >
+                  <LinkedinIcon className="w-3.5 h-3.5 shrink-0" />
+                  <span className="text-[11px] uppercase tracking-[0.16em] font-medium">
+                    LinkedIn
+                  </span>
+                </a>
+              )}
+              <a
+                href={getWhatsAppUrl(settings?.contact_whatsapp)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp"
+                title="Conversar no WhatsApp"
+                className="group inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#182221] border border-[#D8CBB3]/40 hover:bg-[#D8CBB3] text-[#D8CBB3] hover:text-[#101616] transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[11px] uppercase tracking-[0.16em] font-semibold">
+                  WhatsApp
+                </span>
+              </a>
             </div>
           </div>
 
@@ -96,11 +147,33 @@ export const Footer: React.FC = () => {
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-[#D8CBB3] flex-shrink-0" />
-                <span>{settings ? settings.contact_phone : '(81) 3071-8988'}</span>
+                <a
+                  href={`tel:${(settings?.contact_phone || '8130349988').replace(/\D/g, '')}`}
+                  className="hover:text-[#D8CBB3] transition-colors"
+                >
+                  {settings ? settings.contact_phone : '+55 (81) 3034-9988'}
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <WhatsAppIcon className="w-4 h-4 text-[#D8CBB3] flex-shrink-0" />
+                <a
+                  href={getWhatsAppUrl(settings?.contact_whatsapp)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#D8CBB3] transition-colors inline-flex items-center gap-1"
+                >
+                  <span>{settings?.contact_whatsapp || '+55 (81) 98984-0644'}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#D8CBB3]/70" />
+                </a>
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#D8CBB3] flex-shrink-0" />
-                <span>{settings ? settings.contact_email : 'contato@albuquerqueguerra.adv.br'}</span>
+                <a
+                  href={`mailto:${settings ? settings.contact_email : 'contato@albuquerqueguerra.adv.br'}`}
+                  className="hover:text-[#D8CBB3] transition-colors"
+                >
+                  {settings ? settings.contact_email : 'contato@albuquerqueguerra.adv.br'}
+                </a>
               </p>
             </div>
           </div>

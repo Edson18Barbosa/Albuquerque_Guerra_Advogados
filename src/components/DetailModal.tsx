@@ -48,7 +48,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
 
         <div className="w-16 h-[1px] bg-[#D8CBB3]/40 mb-6" />
 
-        <div className="text-[#F6F3EC]/90 text-base md:text-lg leading-relaxed whitespace-pre-line font-light">
+        <div className="text-[#F6F3EC]/90 text-base md:text-lg leading-relaxed whitespace-pre-line font-light text-justify">
           {content}
         </div>
 

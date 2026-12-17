@@ -60,19 +60,20 @@ export const Navbar: React.FC = () => {
         <div className="hidden xl:flex items-center justify-end gap-5 shrink-0">
           <a
             href="#contato"
-            className="min-h-[44px] px-[22px] inline-flex items-center justify-center gap-3 border border-[#D8CBB3]/70 rounded-full text-[#D8CBB3] text-[13px] font-semibold whitespace-nowrap transition-all duration-300 hover:bg-[#D8CBB3] hover:text-[#263231] hover:-translate-y-0.5"
+            className="min-h-[40px] px-5 inline-flex items-center justify-center gap-2.5 border border-[#D8CBB3]/60 rounded-lg text-[#D8CBB3] text-[11px] uppercase tracking-[0.18em] font-semibold whitespace-nowrap transition-all duration-300 hover:bg-[#D8CBB3] hover:text-[#101616] hover:border-[#D8CBB3]"
           >
             Fale conosco
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </a>
+          <span className="w-px h-5 bg-[#D8CBB3]/20" />
           <a
             href="/admin/login"
-            className="inline-flex items-center gap-2 text-[#D8CBB3] text-[12px] font-medium opacity-80 hover:opacity-100 transition-opacity leading-tight"
+            className="inline-flex items-center gap-2.5 text-[#D8CBB3] text-[11px] font-medium opacity-75 hover:opacity-100 transition-opacity leading-tight"
           >
-            <span className="grid place-items-center w-8 h-8 border border-[#D8CBB3]/35 rounded-full shrink-0">
-              <User className="w-4 h-4" />
+            <span className="grid place-items-center w-8 h-8 border border-[#D8CBB3]/30 rounded-lg shrink-0">
+              <User className="w-3.5 h-3.5" />
             </span>
-            <span className="flex flex-col text-left">
+            <span className="flex flex-col text-left tracking-wide">
               <span>Acesso</span>
               <span>Administrativo</span>
             </span>

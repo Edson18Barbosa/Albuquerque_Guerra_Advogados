@@ -64,10 +64,10 @@ export const About: React.FC = () => {
           
           {/* Left: Editorial text */}
           <div className="lg:col-span-7 space-y-6 text-[#F6F3EC]/95 text-lg md:text-xl font-light leading-relaxed">
-            <p className="first-letter:text-5xl first-letter:font-serif first-letter:text-[#D8CBB3] first-letter:mr-3 first-letter:float-left text-base md:text-lg">
+            <p className="first-letter:text-5xl first-letter:font-serif first-letter:text-[#D8CBB3] first-letter:mr-3 first-letter:float-left text-base md:text-lg text-justify">
               {settings.about_text_1}
             </p>
-            <p className="text-base md:text-lg text-[#F6F3EC]/80 font-light">
+            <p className="text-base md:text-lg text-[#F6F3EC]/80 font-light text-justify">
               {settings.about_text_2}
             </p>
             <div className="pt-4 flex items-center gap-6">
@@ -129,7 +129,7 @@ export const About: React.FC = () => {
                   <h3 className="font-serif text-xl text-[#FFFDF8] mb-3 group-hover:text-[#D8CBB3] transition-colors">
                     {ind.title}
                   </h3>
-                  <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed">
+                  <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed text-justify">
                     {ind.description}
                   </p>
                 </div>

@@ -119,7 +119,8 @@ const FeaturedEvent = ({ event }: { event: Event }) => {
   const imageUrl = event.timezone || '/gallery-founders.png';
 
   return (
-    <div className="mb-16 bg-[#151f1f] border border-[#D8CBB3]/20 rounded-3xl overflow-hidden flex flex-col lg:flex-row group relative shadow-2xl">
+    <div className="mb-16 bg-gradient-to-b from-[#172222] to-[#101717] border border-[#D8CBB3]/25 ring-1 ring-inset ring-white/[0.03] rounded-3xl overflow-hidden flex flex-col lg:flex-row group relative shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]">
+      <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/50 to-transparent z-20" />
       <div className="w-full lg:w-1/2 aspect-[4/3] lg:aspect-auto relative overflow-hidden bg-black/30">
         <img 
           src={imageUrl} 
@@ -138,7 +139,7 @@ const FeaturedEvent = ({ event }: { event: Event }) => {
         </div>
         
         <h3 className="text-3xl font-serif text-[#FFFDF8] mb-4 group-hover:text-[#D8CBB3] transition-colors">{event.title}</h3>
-        <p className="text-[#F6F3EC]/70 mb-8 leading-relaxed max-w-xl font-light">{event.short_description}</p>
+        <p className="text-[#F6F3EC]/70 mb-8 leading-relaxed max-w-xl font-light text-justify">{event.short_description}</p>
         
         <div className="flex flex-col sm:flex-row gap-6 mb-10 text-sm text-[#F6F3EC]/80 font-light">
           <div className="flex items-center gap-2">
@@ -175,7 +176,8 @@ const EventCard = ({ event }: { event: Event }) => {
   const imageUrl = event.timezone || '/about-office.png';
 
   return (
-    <div className="group flex flex-col bg-[#151f1f] border border-[#D8CBB3]/15 rounded-2xl overflow-hidden hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(0,0,0,0.4)] transition-all duration-300 h-full">
+    <div className="group flex flex-col bg-gradient-to-b from-[#172222] to-[#101717] border border-[#D8CBB3]/20 hover:border-[#D8CBB3]/55 ring-1 ring-inset ring-white/[0.03] rounded-2xl overflow-hidden hover:-translate-y-1.5 hover:shadow-[0_24px_55px_-18px_rgba(0,0,0,0.8)] transition-all duration-400 h-full relative">
+      <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/40 to-transparent z-20 opacity-50 group-hover:opacity-100 transition-opacity" />
       <div className="relative w-full aspect-[4/3] overflow-hidden bg-black/20">
         <img 
           src={imageUrl} 
@@ -194,7 +196,7 @@ const EventCard = ({ event }: { event: Event }) => {
       <div className="p-6 flex flex-col flex-1 relative z-10 bg-[#151f1f]">
         <span className="text-[#D8CBB3] text-xs font-semibold tracking-wide uppercase mb-3">{event.category}</span>
         <h3 className="text-xl font-serif text-[#FFFDF8] mb-3 group-hover:text-[#D8CBB3] transition-colors line-clamp-2">{event.title}</h3>
-        <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed mb-6 line-clamp-3">{event.short_description}</p>
+        <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed mb-6 line-clamp-3 text-justify">{event.short_description}</p>
         
         <div className="space-y-2 mt-auto pt-6 border-t border-white/10 text-sm text-[#F6F3EC]/70 font-light">
           <div className="flex items-center gap-2">

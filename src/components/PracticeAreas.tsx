@@ -278,7 +278,7 @@ export const PracticeAreas: React.FC = () => {
                     {area.title}
                   </h3>
 
-                  <p className="text-[#F6F3EC]/75 text-sm md:text-[15px] font-light leading-relaxed mb-8 line-clamp-4">
+                  <p className="text-[#F6F3EC]/75 text-sm md:text-[15px] font-light leading-relaxed text-justify mb-8">
                     {area.summary}
                   </p>
                 </div>

@@ -147,7 +147,7 @@ export const Team: React.FC = () => {
                   <p className="text-[#D8CBB3] text-xs font-semibold tracking-wider uppercase mb-4 leading-relaxed">
                     {member.role}
                   </p>
-                  <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed line-clamp-3 mb-6">
+                  <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed line-clamp-3 mb-6 text-justify">
                     {member.bio}
                   </p>
                 </div>

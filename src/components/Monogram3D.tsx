@@ -22,27 +22,28 @@ export const Monogram3D: React.FC = () => {
       onMouseLeave={handleMouseLeave}
     >
       <div
-        className="relative w-[320px] h-[320px] md:w-[380px] md:h-[380px] rounded-3xl bg-gradient-to-br from-[#374544]/90 via-[#101616]/95 to-[#151f1f] border border-[#D8CBB3]/40 shadow-2xl flex flex-col items-center justify-center p-8 transition-transform duration-200 ease-out backdrop-blur-xl"
+        className="relative w-[320px] h-[320px] md:w-[390px] md:h-[390px] rounded-xl bg-gradient-to-br from-[#192424] via-[#101616] to-[#0c1111] border border-[#D8CBB3]/35 ring-1 ring-inset ring-[#D8CBB3]/10 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.95)] flex flex-col items-center justify-center p-10 transition-transform duration-300 ease-out backdrop-blur-xl overflow-hidden"
         style={{
           transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
           transformStyle: 'preserve-3d',
         }}
       >
-        {/* Glow background */}
-        <div className="absolute inset-0 bg-[#D8CBB3]/10 rounded-3xl blur-2xl group-hover:bg-[#D8CBB3]/20 transition-all pointer-events-none" />
+        {/* Soft atmospheric champagne halo */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(216,203,179,0.12),transparent_68%)] group-hover:opacity-100 opacity-75 transition-opacity duration-500 pointer-events-none" />
 
-        {/* Orbit ring 1 */}
-        <div className="absolute inset-6 border border-[#D8CBB3]/25 rounded-full animate-spin-slow pointer-events-none" />
-        
-        {/* Orbit ring 2 */}
-        <div className="absolute inset-10 border border-dashed border-[#D8CBB3]/20 rounded-full animate-reverse-spin pointer-events-none" />
+        {/* Architectural inner frame */}
+        <div className="absolute inset-4 border border-[#D8CBB3]/15 rounded-lg pointer-events-none" />
 
-        {/* High Definition Official Logo inside 3D card */}
-        <div className="relative z-10 p-6 rounded-2xl bg-[#101616]/80 border border-[#D8CBB3]/40 shadow-2xl backdrop-blur-md transform translate-z-12 flex flex-col items-center justify-center">
+        {/* Four subtle corner architectural ticks */}
+        <span className="absolute top-3 left-3 w-3.5 h-3.5 border-t border-l border-[#D8CBB3]/60 pointer-events-none" />
+        <span className="absolute top-3 right-3 w-3.5 h-3.5 border-t border-r border-[#D8CBB3]/60 pointer-events-none" />
+        <span className="absolute bottom-3 left-3 w-3.5 h-3.5 border-b border-l border-[#D8CBB3]/60 pointer-events-none" />
+        <span className="absolute bottom-3 right-3 w-3.5 h-3.5 border-b border-r border-[#D8CBB3]/60 pointer-events-none" />
+
+        {/* High Definition Official Logo inside architectural plinth */}
+        <div className="relative z-10 px-8 py-7 rounded-lg bg-[#0d1313]/85 border border-[#D8CBB3]/30 shadow-[0_18px_40px_-15px_rgba(0,0,0,0.85)] backdrop-blur-md flex flex-col items-center justify-center">
           <Logo variant="vertical" />
         </div>
-
-
       </div>
     </div>
   );

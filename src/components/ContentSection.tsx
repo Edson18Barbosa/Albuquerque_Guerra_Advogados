@@ -148,8 +148,9 @@ export const ContentSection: React.FC = () => {
                 <div
                   key={article.id}
                   onClick={() => setSelectedArticle(article)}
-                  className="bg-[#151f1f] border border-white/10 rounded-3xl overflow-hidden hover:border-[#D8CBB3]/40 transition-all duration-300 flex flex-col group hover:-translate-y-1 hover:shadow-2xl cursor-pointer"
+                  className="bg-gradient-to-b from-[#172222] to-[#101717] border border-[#D8CBB3]/18 ring-1 ring-inset ring-white/[0.03] rounded-3xl overflow-hidden hover:border-[#D8CBB3]/55 transition-all duration-400 flex flex-col group hover:-translate-y-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] hover:shadow-[0_25px_55px_-18px_rgba(216,203,179,0.14)] cursor-pointer relative"
                 >
+                  <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/40 to-transparent z-20 opacity-50 group-hover:opacity-100 transition-opacity" />
                   <div className="relative h-56 overflow-hidden bg-[#101616]">
                     <img
                       src={article.cover_image || '/about-office.png'}
@@ -176,7 +177,7 @@ export const ContentSection: React.FC = () => {
                         {article.title}
                       </h3>
 
-                      <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed line-clamp-3">
+                      <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed line-clamp-3 text-justify">
                         {article.summary}
                       </p>
                     </div>
@@ -207,8 +208,9 @@ export const ContentSection: React.FC = () => {
                 <div
                   key={video.id}
                   onClick={() => setActiveVideoModal(video)}
-                  className="bg-[#151f1f] border border-white/10 rounded-3xl overflow-hidden hover:border-[#D8CBB3]/40 transition-all duration-300 flex flex-col group hover:-translate-y-1 shadow-xl cursor-pointer"
+                  className="bg-gradient-to-b from-[#172222] to-[#101717] border border-[#D8CBB3]/18 ring-1 ring-inset ring-white/[0.03] rounded-3xl overflow-hidden hover:border-[#D8CBB3]/55 transition-all duration-400 flex flex-col group hover:-translate-y-1.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)] cursor-pointer relative"
                 >
+                  <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/40 to-transparent z-20 opacity-50 group-hover:opacity-100 transition-opacity" />
                   <div className="relative h-60 bg-black overflow-hidden">
                     <img
                       src={video.thumbnail_url || '/joao-guerra.jpg'}
@@ -228,7 +230,7 @@ export const ContentSection: React.FC = () => {
                         {video.title || 'Vídeo Institucional'}
                       </h3>
                       {video.description && (
-                        <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed line-clamp-3">
+                        <p className="text-[#F6F3EC]/70 text-sm font-light leading-relaxed line-clamp-3 text-justify">
                           {video.description}
                         </p>
                       )}
@@ -313,8 +315,9 @@ export const ContentSection: React.FC = () => {
                 {reviews.map(review => (
                   <div
                     key={review.id}
-                    className="bg-[#151f1f] border border-white/10 rounded-3xl p-7 hover:border-[#D8CBB3]/30 transition-all flex flex-col justify-between space-y-5 shadow-xl"
+                    className="bg-gradient-to-b from-[#172222] to-[#101717] border border-[#D8CBB3]/18 ring-1 ring-inset ring-white/[0.03] rounded-3xl p-7 hover:border-[#D8CBB3]/45 transition-all duration-300 flex flex-col justify-between space-y-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] relative overflow-hidden"
                   >
+                    <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-[#D8CBB3]/35 to-transparent" />
                     <div className="space-y-3.5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
@@ -333,7 +336,7 @@ export const ContentSection: React.FC = () => {
                         </div>
                       </div>
 
-                      <p className="text-[#F6F3EC]/80 text-xs font-light leading-relaxed italic">
+                      <p className="text-[#F6F3EC]/80 text-xs font-light leading-relaxed italic text-justify">
                         "{review.text}"
                       </p>
                     </div>
@@ -404,7 +407,7 @@ export const ContentSection: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="prose prose-invert max-w-none text-[#F6F3EC]/85 font-light leading-relaxed space-y-4 whitespace-pre-line text-base">
+                <div className="prose prose-invert max-w-none text-[#F6F3EC]/85 font-light leading-relaxed space-y-4 whitespace-pre-line text-base text-justify">
                   {selectedArticle.content}
                 </div>
 
