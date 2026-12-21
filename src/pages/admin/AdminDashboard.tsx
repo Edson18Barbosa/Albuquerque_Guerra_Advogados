@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Routes, Route, Link, useLocation, Navigate } from 'react-router-dom';
 import { Logo } from '../../components/Logo';
 import { supabase } from '../../lib/supabase';
+import { getAdminSession, clearAdminSession, verifyAdminSessionRemote } from '../../lib/adminApi';
 import { 
   LayoutDashboard, Palette, Home, Building2, Briefcase, 
   Heart, Target, Workflow, Users, Image as ImageIcon, 
@@ -28,35 +29,55 @@ import { AdminUsers } from './AdminUsers';
 export const AdminDashboard: React.FC = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [counts, setCounts] = useState({ team: 2, practice: 4, gallery: 4 });
+  const [authState, setAuthState] = useState<'checking' | 'authorized' | 'unauthorized'>(() =>
+    getAdminSession() ? 'checking' : 'unauthorized'
+  );
   const location = useLocation();
 
-  const sessionRaw = typeof window !== 'undefined' ? localStorage.getItem('albuquerque_guerra_admin_session') : null;
-  let sessionUser: { name?: string } | null = null;
-  try {
-    sessionUser = sessionRaw ? JSON.parse(sessionRaw) : null;
-  } catch {}
-
   useEffect(() => {
-    if (!sessionUser) return;
-    const loadCounts = async () => {
+    let active = true;
+    const validate = async () => {
+      const check = await verifyAdminSessionRemote();
+      if (!active) return;
+      if (!check.valid) {
+        setAuthState('unauthorized');
+        return;
+      }
+      setAuthState('authorized');
       try {
         const [teamRes, practiceRes, galleryRes] = await Promise.all([
           supabase.from('team_members').select('id', { count: 'exact', head: true }),
           supabase.from('practice_areas').select('id', { count: 'exact', head: true }),
           supabase.from('site_gallery').select('id', { count: 'exact', head: true }),
         ]);
-        setCounts({
-          team: teamRes.count ?? 2,
-          practice: practiceRes.count ?? 4,
-          gallery: galleryRes.count ?? 4,
-        });
+        if (active) {
+          setCounts({
+            team: teamRes.count ?? 2,
+            practice: practiceRes.count ?? 4,
+            gallery: galleryRes.count ?? 4,
+          });
+        }
       } catch {}
     };
-    loadCounts();
+    validate();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  if (!sessionUser) {
+  if (authState === 'unauthorized') {
     return <Navigate to="/admin/login" replace />;
+  }
+
+  if (authState === 'checking') {
+    return (
+      <div className="min-h-screen bg-[#101616] text-[#F6F3EC] flex items-center justify-center">
+        <div className="text-center space-y-3">
+          <div className="w-8 h-8 border-2 border-[#D8CBB3] border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-xs tracking-[0.2em] uppercase text-[#D8CBB3]">Validando sessão segura...</p>
+        </div>
+      </div>
+    );
   }
 
   const menuItems = [
@@ -80,7 +101,7 @@ export const AdminDashboard: React.FC = () => {
   ];
 
   const handleLogout = () => {
-    localStorage.removeItem('albuquerque_guerra_admin_session');
+    clearAdminSession();
     window.location.href = '/admin/login';
   };
 

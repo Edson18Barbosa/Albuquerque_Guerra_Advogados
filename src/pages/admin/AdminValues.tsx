@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Heart, X, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 import { getImageStyle } from '../../lib/mediaHelper';
 
 interface ValueItem {
@@ -110,10 +111,13 @@ export const AdminValues: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      // 1. Try Supabase write
+      // 1. Try secure Admin API write
       for (const val of values) {
         try {
-          await supabase.from('site_values').upsert(val);
+          const res = await adminDb({ action: 'upsert', table: 'site_values', data: val });
+          if (!res.ok && res.unavailable) {
+            await supabase.from('site_values').upsert(val);
+          }
         } catch (dbErr) {}
       }
 

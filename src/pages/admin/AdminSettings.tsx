@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Settings, X, CheckCircle2, AlertTriangle, RefreshCw } from 'lucide-react';
 import { getSiteSettings, fetchSiteSettingsAsync, saveSiteSettings, SiteSettings, defaultSettings, SETTINGS_STORAGE_KEY } from '../../lib/settingsHelper';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 
 export const AdminSettings: React.FC = () => {
   const [settings, setSettings] = useState<SiteSettings | null>(null);
@@ -35,9 +36,16 @@ export const AdminSettings: React.FC = () => {
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(defaultSettings));
       setSettings(defaultSettings);
       
-      // Update Supabase if possible
+      // Update via secure Admin API if possible
       try {
-        await supabase.from('site_settings').upsert({ id: 'global', ...defaultSettings });
+        const res = await adminDb({
+          action: 'upsert',
+          table: 'site_settings',
+          data: { id: 'global', ...defaultSettings },
+        });
+        if (!res.ok && res.unavailable) {
+          await supabase.from('site_settings').upsert({ id: 'global', ...defaultSettings });
+        }
       } catch (err) {}
 
       setStatusMsg({ type: 'success', text: 'Todo o site foi restaurado para as configurações padrão!' });

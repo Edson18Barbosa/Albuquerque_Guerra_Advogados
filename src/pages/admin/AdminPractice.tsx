@@ -5,6 +5,7 @@ import {
   CheckCircle2, AlertTriangle, ArrowUp, ArrowDown 
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 
 interface PracticeArea {
   id: string;
@@ -103,7 +104,12 @@ export const AdminPractice: React.FC = () => {
 
     try {
       for (const item of formatted) {
-        await supabase.from('practice_areas').upsert(item);
+        const res = await adminDb({ action: 'upsert', table: 'practice_areas', data: item });
+        if (!res.ok && res.unavailable) {
+          await supabase.from('practice_areas').upsert(item);
+        } else if (!res.ok) {
+          throw new Error(res.error);
+        }
       }
     } catch (err) {
       console.warn('DB practice areas reorder sync failed:', err);
@@ -189,7 +195,12 @@ export const AdminPractice: React.FC = () => {
     if (!confirm('Deseja realmente excluir esta área de atuação?')) return;
     try {
       try {
-        await supabase.from('practice_areas').delete().eq('id', id);
+        const res = await adminDb({ action: 'delete', table: 'practice_areas', match: { id } });
+        if (!res.ok && res.unavailable) {
+          await supabase.from('practice_areas').delete().eq('id', id);
+        } else if (!res.ok) {
+          throw new Error(res.error);
+        }
       } catch (err) {
         console.warn('DB delete practice area failed:', err);
       }

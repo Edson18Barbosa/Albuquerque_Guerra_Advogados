@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Workflow, X, CheckCircle2, AlertTriangle, Plus, Trash2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 
 interface WorkflowStep {
   id: string;
@@ -103,16 +104,26 @@ export const AdminWorkflow: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      // 1. Sync all current steps to Supabase
+      // 1. Sync all current steps via Admin API (fallback on plain local Vite)
       for (const step of steps) {
-        const { error } = await supabase.from('site_workflow').upsert(step);
-        if (error) throw error;
+        const res = await adminDb({ action: 'upsert', table: 'site_workflow', data: step });
+        if (!res.ok) {
+          if (res.unavailable) {
+            const { error } = await supabase.from('site_workflow').upsert(step);
+            if (error) throw error;
+          } else {
+            throw new Error(res.error || 'Erro ao salvar etapa.');
+          }
+        }
       }
 
-      // 2. Delete removed steps from Supabase
+      // 2. Delete removed steps via Admin API
       for (const delId of deletedIds) {
-        const { error } = await supabase.from('site_workflow').delete().eq('id', delId);
-        if (error) console.warn('Erro ao remover etapa do Supabase:', error);
+        const res = await adminDb({ action: 'delete', table: 'site_workflow', match: { id: delId } });
+        if (!res.ok && res.unavailable) {
+          const { error } = await supabase.from('site_workflow').delete().eq('id', delId);
+          if (error) console.warn('Erro ao remover etapa do Supabase:', error);
+        }
       }
       setDeletedIds([]);
 

@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { adminDb } from './adminApi';
 import { Event } from '../types/events';
 
 export const EVENTS_STORAGE_KEY = 'albuquerque_guerra_site_events';
@@ -102,10 +103,15 @@ export const saveEvent = async (event: Event): Promise<void> => {
   
   localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(currentEvents));
 
-  // Sync Supabase
+  // Sync Supabase via authenticated admin endpoint
   try {
-    const { error } = await supabase.from('site_events').upsert(event);
-    if (error) throw error;
+    const apiRes = await adminDb({ action: 'upsert', table: 'site_events', data: event });
+    if (apiRes.unavailable) {
+      const { error } = await supabase.from('site_events').upsert(event);
+      if (error) throw error;
+    } else if (!apiRes.ok) {
+      throw new Error(apiRes.error);
+    }
   } catch (e) {
     console.warn('Could not sync event update to Supabase:', e);
   }
@@ -117,10 +123,15 @@ export const deleteEvent = async (id: string): Promise<void> => {
   const filtered = currentEvents.filter(e => e.id !== id);
   localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(filtered));
 
-  // Sync Supabase
+  // Sync Supabase via authenticated admin endpoint
   try {
-    const { error } = await supabase.from('site_events').delete().eq('id', id);
-    if (error) throw error;
+    const apiRes = await adminDb({ action: 'delete', table: 'site_events', match: { id } });
+    if (apiRes.unavailable) {
+      const { error } = await supabase.from('site_events').delete().eq('id', id);
+      if (error) throw error;
+    } else if (!apiRes.ok) {
+      throw new Error(apiRes.error);
+    }
   } catch (e) {
     console.warn('Could not sync event deletion to Supabase:', e);
   }

@@ -4,6 +4,7 @@ import {
   ArrowUp, ArrowDown, CheckCircle2, Info
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 import { getImageStyle } from '../../lib/mediaHelper';
 
 // Define TeamMember interface matching Team.tsx
@@ -248,19 +249,37 @@ export const AdminTeam: React.FC = () => {
         display_order: Number(form.display_order)
       };
 
-      // 1. Try Supabase save
+      // 1. Try secure Admin API first, fallback to direct Supabase on plain local Vite
       try {
-        if (selectedMember) {
-          const { error } = await supabase
-            .from('team_members')
-            .update(payload)
-            .eq('id', selectedMember.id);
-          if (error) throw error;
-        } else {
-          const { error } = await supabase
-            .from('team_members')
-            .insert(payload);
-          if (error) throw error;
+        const res = selectedMember
+          ? await adminDb({
+              action: 'update',
+              table: 'team_members',
+              data: payload,
+              match: { id: selectedMember.id },
+            })
+          : await adminDb({
+              action: 'insert',
+              table: 'team_members',
+              data: payload,
+            });
+        if (!res.ok) {
+          if (res.unavailable) {
+            if (selectedMember) {
+              const { error } = await supabase
+                .from('team_members')
+                .update(payload)
+                .eq('id', selectedMember.id);
+              if (error) throw error;
+            } else {
+              const { error } = await supabase
+                .from('team_members')
+                .insert(payload);
+              if (error) throw error;
+            }
+          } else {
+            throw new Error(res.error || 'Erro ao salvar integrante.');
+          }
         }
       } catch (dbErr) {
         console.warn('DB team members save failed, writing to localStorage only:', dbErr);
@@ -299,13 +318,24 @@ export const AdminTeam: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // 1. Try Supabase delete
+      // 1. Try secure Admin API delete first
       try {
-        const { error } = await supabase
-          .from('team_members')
-          .delete()
-          .eq('id', selectedMember.id);
-        if (error) throw error;
+        const res = await adminDb({
+          action: 'delete',
+          table: 'team_members',
+          match: { id: selectedMember.id },
+        });
+        if (!res.ok) {
+          if (res.unavailable) {
+            const { error } = await supabase
+              .from('team_members')
+              .delete()
+              .eq('id', selectedMember.id);
+            if (error) throw error;
+          } else {
+            throw new Error(res.error || 'Erro ao excluir integrante.');
+          }
+        }
       } catch (dbErr) {
         console.warn('DB delete team member failed, deleting locally:', dbErr);
       }
@@ -348,12 +378,20 @@ export const AdminTeam: React.FC = () => {
       localStorage.setItem(TEAM_STORAGE_KEY, JSON.stringify(reorderedList));
       setMembers(reorderedList);
 
-      // Asynchronously update Supabase in background
+      // Asynchronously update backend order
       reorderedList.forEach(async (m) => {
-        await supabase
-          .from('team_members')
-          .update({ display_order: m.display_order })
-          .eq('id', m.id);
+        const res = await adminDb({
+          action: 'update',
+          table: 'team_members',
+          data: { display_order: m.display_order },
+          match: { id: m.id },
+        });
+        if (!res.ok && res.unavailable) {
+          await supabase
+            .from('team_members')
+            .update({ display_order: m.display_order })
+            .eq('id', m.id);
+        }
       });
       showStatus('success', 'Ordem de exibição atualizada!');
     } catch (err) {

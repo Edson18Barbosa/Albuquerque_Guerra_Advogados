@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { UserPlus, Edit, Trash2, Eye, EyeOff, X, CheckCircle2, AlertTriangle, UserCheck } from 'lucide-react';
 import { AdminUser, getAdminUsers, saveAdminUser, deleteAdminUser } from '../../lib/usersHelper';
+import { getAdminSession, clearAdminSession } from '../../lib/adminApi';
 
 export const AdminUsers: React.FC = () => {
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -23,6 +24,34 @@ export const AdminUsers: React.FC = () => {
   const fetchUsers = async () => {
     setLoading(true);
     try {
+      const session = getAdminSession();
+      if (session?.token) {
+        const res = await fetch('/api/admin-users', {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${session.token}`,
+            Accept: 'application/json',
+          },
+        });
+        if (res.status === 401) {
+          clearAdminSession();
+          window.location.href = '/admin/login';
+          return;
+        }
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json?.users)) {
+            setUsers(json.users);
+            setLoading(false);
+            return;
+          }
+        } else if (res.status === 403) {
+          const json = await res.json().catch(() => ({}));
+          setStatusMsg({ type: 'error', text: json?.error || 'Apenas administradores podem gerenciar usuários.' });
+          setLoading(false);
+          return;
+        }
+      }
       const data = await getAdminUsers();
       setUsers(data);
     } catch (e) {
@@ -48,7 +77,7 @@ export const AdminUsers: React.FC = () => {
     setForm({
       name: user.name,
       email: user.email,
-      password: user.password || '',
+      password: '',
       role: user.role,
       status: user.status
     });
@@ -65,11 +94,44 @@ export const AdminUsers: React.FC = () => {
 
     setIsSubmitting(true);
     try {
+      const cleanPass = form.password.trim();
+      const session = getAdminSession();
+      if (session?.token) {
+        const res = await fetch('/api/admin-users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            Authorization: `Bearer ${session.token}`,
+          },
+          body: JSON.stringify({
+            id: selectedUser ? selectedUser.id : `user-${Date.now()}`,
+            name: form.name,
+            email: form.email,
+            password: cleanPass,
+            role: form.role,
+            status: form.status,
+            created_at: selectedUser ? selectedUser.created_at : new Date().toISOString(),
+          }),
+        });
+        if (res.status !== 404) {
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(json?.error || 'Erro ao salvar usuário.');
+          }
+          setStatusMsg({ type: 'success', text: 'Usuário administrativo salvo com segurança!' });
+          setIsOpen(false);
+          fetchUsers();
+          setTimeout(() => setStatusMsg({ type: null, text: '' }), 5000);
+          return;
+        }
+      }
+
       const payload: AdminUser = {
         id: selectedUser ? selectedUser.id : `user-${Date.now()}`,
         name: form.name,
         email: form.email,
-        password: form.password,
+        password: cleanPass ? cleanPass : (selectedUser?.password || ''),
         role: form.role,
         status: form.status,
         created_at: selectedUser ? selectedUser.created_at : new Date().toISOString()
@@ -95,6 +157,27 @@ export const AdminUsers: React.FC = () => {
     if (!confirm(`Deseja realmente excluir o acesso do usuário "${name}"?`)) return;
 
     try {
+      const session = getAdminSession();
+      if (session?.token) {
+        const res = await fetch('/api/admin-users', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            Authorization: `Bearer ${session.token}`,
+          },
+          body: JSON.stringify({ id }),
+        });
+        if (res.status !== 404) {
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(json?.error || 'Erro ao excluir usuário.');
+          setStatusMsg({ type: 'success', text: 'Acesso do usuário excluído.' });
+          fetchUsers();
+          setTimeout(() => setStatusMsg({ type: null, text: '' }), 4000);
+          return;
+        }
+      }
+
       await deleteAdminUser(id);
       setStatusMsg({ type: 'success', text: 'Acesso do usuário excluído.' });
       fetchUsers();

@@ -199,7 +199,7 @@ CREATE TABLE IF NOT EXISTS public.media_library (
 );
 
 -- ==============================================================================
--- HABILITAR ROW LEVEL SECURITY (RLS) COM POLÍTICAS DE ACESSO
+-- HABILITAR ROW LEVEL SECURITY (RLS) COM POLÍTICAS DE ACESSO RESTRITIVO
 -- ==============================================================================
 
 ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
@@ -216,6 +216,7 @@ ALTER TABLE public.site_gallery ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.site_workflow ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.media_library ENABLE ROW LEVEL SECURITY;
 
+-- 1) Remover políticas permissivas antigas
 DO $$
 DECLARE
   tbl text;
@@ -229,7 +230,43 @@ BEGIN
     ])
   LOOP
     EXECUTE format('DROP POLICY IF EXISTS "Public Full Access on %I" ON public.%I', tbl, tbl);
-    EXECUTE format('CREATE POLICY "Public Full Access on %I" ON public.%I FOR ALL USING (true) WITH CHECK (true)', tbl, tbl);
+    EXECUTE format('DROP POLICY IF EXISTS "Public Read Only on %I" ON public.%I', tbl, tbl);
+  END LOOP;
+  DROP POLICY IF EXISTS "Public Insert Contact Messages" ON public.site_contact_messages;
+END $$;
+
+-- 2) TABELA SENSÍVEL: site_admin_users (BLOQUEIO TOTAL para anon e authenticated)
+-- Apenas service_role (Netlify Functions no backend) pode ler ou alterar usuários/senhas.
+REVOKE ALL ON TABLE public.site_admin_users FROM anon, authenticated;
+
+-- 3) TABELA DE CONTATO: site_contact_messages (anon só pode ENVIAR nova mensagem; leitura/exclusão via backend)
+REVOKE ALL ON TABLE public.site_contact_messages FROM anon, authenticated;
+GRANT INSERT ON TABLE public.site_contact_messages TO anon, authenticated;
+CREATE POLICY "Public Insert Contact Messages"
+  ON public.site_contact_messages
+  FOR INSERT
+  TO anon, authenticated
+  WITH CHECK (
+    char_length(trim(name)) > 0
+    AND char_length(trim(email)) > 0
+    AND char_length(trim(message)) > 0
+  );
+
+-- 4) CONTEÚDO PÚBLICO DO SITE (anon só pode LER; inserção/edição/exclusão exclusivamente via service_role / Admin API)
+DO $$
+DECLARE
+  tbl text;
+BEGIN
+  FOR tbl IN 
+    SELECT unnest(ARRAY[
+      'site_settings', 'site_google_reviews', 'site_articles', 
+      'site_video_ads', 'site_events', 'team_members', 'practice_areas', 
+      'site_values', 'site_gallery', 'site_workflow', 'media_library'
+    ])
+  LOOP
+    EXECUTE format('REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON TABLE public.%I FROM anon, authenticated', tbl);
+    EXECUTE format('GRANT SELECT ON TABLE public.%I TO anon, authenticated', tbl);
+    EXECUTE format('CREATE POLICY "Public Read Only on %I" ON public.%I FOR SELECT TO anon, authenticated USING (true)', tbl, tbl);
   END LOOP;
 END $$;
 
@@ -278,10 +315,8 @@ INSERT INTO public.site_google_reviews (id, author_name, rating, text, service_t
 ('rev-rodrigo-albuquerque', 'Rodrigo Albuquerque', 5, 'Excelente atendimento! Profissionais altamente qualificados, atendimento humanizado, ágil e com soluções jurídicas precisas e seguras. Recomendo com total confiança!', 'Atendimento Humanizado & Segurança Jurídica', true, 'https://www.google.com/search?kgmid=/g/11p5kwclk3&hl=pt-BR&q=Advocacia+Jo%C3%A3o+Guerra#lrd=0x7ab19d61d600507:0x53f2f7602f5dc50a,1,,,,', true)
 ON CONFLICT (id) DO UPDATE SET text = EXCLUDED.text;
 
-INSERT INTO public.site_admin_users (id, name, email, password, role, status) VALUES
-('1', 'Edson Barbosa', 'edsonrb.barbosa@gmail.com', 'Maedson@862274', 'Administrador', 'Ativo'),
-('2', 'João Guerra', 'joao.guerra@albuquerqueguerra.com.br', 'advogados@2026', 'Administrador', 'Ativo')
-ON CONFLICT (id) DO NOTHING;
+-- Usuários administradores devem ser gerenciados diretamente via Painel Admin (/admin/users) ou SQL seguro.
+-- Nunca versionar senhas em texto plano no repositório.
 
 INSERT INTO public.team_members (id, name, role, bio, image, category, display_order) VALUES
 ('renata', 'Renata Albuquerque', 'Sócia Fundadora • Coordenadora Trabalhista e Previdenciária', 'Advogada especialista em contencioso estratégico e consultoria empresarial de alto nível. Com vasta experiência em tribunais, lidera a frente trabalhista do escritório com foco em rigor técnico, prevenção de passivos e resultados sólidos.', '/renata-albuquerque.jpg', 'partner', 1),

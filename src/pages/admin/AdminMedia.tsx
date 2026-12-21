@@ -5,6 +5,7 @@ import {
   Sliders, Maximize2, FileText
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 
 // Define structures matching media_library table
 interface MediaItem {
@@ -400,10 +401,17 @@ export const AdminMedia: React.FC = () => {
         updated_at: new Date().toISOString()
       };
 
-      // 3. Try to save to Supabase Database
+      // 3. Try to save via Admin API first
       try {
-        const { error: dbErr } = await supabase.from('media_library').insert(newRecord);
-        if (dbErr) throw dbErr;
+        const res = await adminDb({ action: 'insert', table: 'media_library', data: newRecord });
+        if (!res.ok) {
+          if (res.unavailable) {
+            const { error: dbErr } = await supabase.from('media_library').insert(newRecord);
+            if (dbErr) throw dbErr;
+          } else {
+            throw new Error(res.error);
+          }
+        }
       } catch (dbErr) {
         console.warn('Database save failed, writing to localStorage only:', dbErr);
       }
@@ -480,13 +488,25 @@ export const AdminMedia: React.FC = () => {
         updated_at: new Date().toISOString()
       };
 
-      // 1. Try to update in Supabase
+      // 1. Try to update via Admin API first
       try {
-        const { error: dbErr } = await supabase
-          .from('media_library')
-          .update(updatedFields)
-          .eq('id', selectedItem.id);
-        if (dbErr) throw dbErr;
+        const res = await adminDb({
+          action: 'update',
+          table: 'media_library',
+          data: updatedFields,
+          match: { id: selectedItem.id },
+        });
+        if (!res.ok) {
+          if (res.unavailable) {
+            const { error: dbErr } = await supabase
+              .from('media_library')
+              .update(updatedFields)
+              .eq('id', selectedItem.id);
+            if (dbErr) throw dbErr;
+          } else {
+            throw new Error(res.error);
+          }
+        }
       } catch (dbErr) {
         console.warn('DB update failed, saving locally:', dbErr);
       }
@@ -574,13 +594,25 @@ export const AdminMedia: React.FC = () => {
           updated_at: new Date().toISOString()
         };
 
-        // Try to update DB
+        // Try to update DB via Admin API first
         try {
-          const { error: dbErr } = await supabase
-            .from('media_library')
-            .update(updatedFields)
-            .eq('id', selectedItem.id);
-          if (dbErr) throw dbErr;
+          const res = await adminDb({
+            action: 'update',
+            table: 'media_library',
+            data: updatedFields,
+            match: { id: selectedItem.id },
+          });
+          if (!res.ok) {
+            if (res.unavailable) {
+              const { error: dbErr } = await supabase
+                .from('media_library')
+                .update(updatedFields)
+                .eq('id', selectedItem.id);
+              if (dbErr) throw dbErr;
+            } else {
+              throw new Error(res.error);
+            }
+          }
         } catch (dbErr) {
           console.warn('DB replace update failed, updating locally:', dbErr);
         }
@@ -640,13 +672,24 @@ export const AdminMedia: React.FC = () => {
         }
       }
 
-      // 2. Delete from Supabase DB
+      // 2. Delete from DB via Admin API first
       try {
-        const { error: dbErr } = await supabase
-          .from('media_library')
-          .delete()
-          .eq('id', selectedItem.id);
-        if (dbErr) throw dbErr;
+        const res = await adminDb({
+          action: 'delete',
+          table: 'media_library',
+          match: { id: selectedItem.id },
+        });
+        if (!res.ok) {
+          if (res.unavailable) {
+            const { error: dbErr } = await supabase
+              .from('media_library')
+              .delete()
+              .eq('id', selectedItem.id);
+            if (dbErr) throw dbErr;
+          } else {
+            throw new Error(res.error);
+          }
+        }
       } catch (dbErr) {
         console.warn('Could not delete from Supabase DB, deleting locally:', dbErr);
       }

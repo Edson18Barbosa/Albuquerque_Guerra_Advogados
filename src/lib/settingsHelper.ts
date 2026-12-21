@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { adminDb } from './adminApi';
 
 export interface SiteSettings {
   // Brand / Identidade Visual
@@ -124,7 +125,7 @@ export const fetchSiteSettingsAsync = async (): Promise<SiteSettings> => {
   return getSiteSettings();
 };
 
-// Saves the settings to localStorage and supabase
+// Saves the settings to localStorage and supabase (via authenticated admin API when available)
 export const saveSiteSettings = async (settings: Partial<SiteSettings>): Promise<SiteSettings> => {
   const current = getSiteSettings();
   const updated = { ...current, ...settings };
@@ -132,15 +133,31 @@ export const saveSiteSettings = async (settings: Partial<SiteSettings>): Promise
   if (typeof window !== 'undefined') {
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(updated));
   }
+
+  const record = {
+    id: 'global',
+    ...updated,
+    updated_at: new Date().toISOString()
+  };
+
+  const apiRes = await adminDb({
+    action: 'upsert',
+    table: 'site_settings',
+    data: record,
+  });
+
+  if (apiRes.ok) {
+    return updated;
+  }
+
+  if (!apiRes.unavailable) {
+    throw new Error(apiRes.error || 'Erro ao sincronizar configurações.');
+  }
   
-  // Try to write to Supabase (site_settings table, key 'global')
+  // Fallback for plain local Vite dev without Netlify Functions
   const { error } = await supabase
     .from('site_settings')
-    .upsert({
-      id: 'global',
-      ...updated,
-      updated_at: new Date().toISOString()
-    });
+    .upsert(record);
 
   if (error) {
     console.error('Error saving settings to Supabase:', error);

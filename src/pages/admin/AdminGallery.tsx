@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ImageIcon, Plus, Edit, Trash2, X, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 import { getImageStyle } from '../../lib/mediaHelper';
 
 interface GalleryItem {
@@ -125,7 +126,10 @@ export const AdminGallery: React.FC = () => {
       };
 
       try {
-        await supabase.from('site_gallery').upsert(payload);
+        const res = await adminDb({ action: 'upsert', table: 'site_gallery', data: payload });
+        if (!res.ok && res.unavailable) {
+          await supabase.from('site_gallery').upsert(payload);
+        }
       } catch (err) {}
 
       let updated = [];
@@ -152,7 +156,10 @@ export const AdminGallery: React.FC = () => {
     if (!confirm('Deseja realmente excluir esta imagem da galeria?')) return;
     try {
       try {
-        await supabase.from('site_gallery').delete().eq('id', id);
+        const res = await adminDb({ action: 'delete', table: 'site_gallery', match: { id } });
+        if (!res.ok && res.unavailable) {
+          await supabase.from('site_gallery').delete().eq('id', id);
+        }
       } catch (err) {}
 
       const updated = items.filter(i => i.id !== id);

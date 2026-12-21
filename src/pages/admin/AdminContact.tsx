@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { getSiteSettings, fetchSiteSettingsAsync, saveSiteSettings, SiteSettings } from '../../lib/settingsHelper';
 import { supabase } from '../../lib/supabase';
+import { adminDb } from '../../lib/adminApi';
 
 export interface ContactMessage {
   id: string;
@@ -30,6 +31,18 @@ export const AdminContact: React.FC = () => {
     fetchSiteSettingsAsync().then(setSettings);
 
     try {
+      const apiRes = await adminDb<ContactMessage[]>({
+        action: 'select',
+        table: 'site_contact_messages',
+        order: { column: 'created_at', ascending: false },
+      });
+
+      if (apiRes.ok && Array.isArray(apiRes.data)) {
+        setMessages(apiRes.data);
+        localStorage.setItem('albuquerque_guerra_contact_messages', JSON.stringify(apiRes.data));
+        return;
+      }
+
       const { data, error } = await supabase
         .from('site_contact_messages')
         .select('*')
@@ -75,7 +88,14 @@ export const AdminContact: React.FC = () => {
     localStorage.setItem('albuquerque_guerra_contact_messages', JSON.stringify(updated));
 
     try {
-      await supabase.from('site_contact_messages').delete().eq('id', id);
+      const apiRes = await adminDb({
+        action: 'delete',
+        table: 'site_contact_messages',
+        match: { id },
+      });
+      if (apiRes.unavailable) {
+        await supabase.from('site_contact_messages').delete().eq('id', id);
+      }
     } catch (dbErr) {
       console.warn('Could not delete message from Supabase:', dbErr);
     }
