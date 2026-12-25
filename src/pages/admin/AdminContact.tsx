@@ -72,7 +72,7 @@ export const AdminContact: React.FC = () => {
     setIsSubmitting(true);
     try {
       await saveSiteSettings(settings);
-      setStatusMsg({ type: 'success', text: 'Configurações e e-mail de recebimento salvos com sucesso no Supabase!' });
+      setStatusMsg({ type: 'success', text: 'Configurações e e-mail de recebimento salvos com sucesso no banco de dados!' });
       setTimeout(() => setStatusMsg({ type: null, text: '' }), 5000);
     } catch (err: any) {
       setStatusMsg({ type: 'error', text: 'Erro: ' + err.message });
@@ -83,25 +83,24 @@ export const AdminContact: React.FC = () => {
 
   const handleDeleteMessage = async (id: string) => {
     if (!confirm('Deseja excluir esta mensagem recebida?')) return;
-    const updated = messages.filter(m => m.id !== id);
-    setMessages(updated);
-    localStorage.setItem('albuquerque_guerra_contact_messages', JSON.stringify(updated));
-
     try {
       const apiRes = await adminDb({
         action: 'delete',
         table: 'site_contact_messages',
         match: { id },
       });
-      if (apiRes.unavailable) {
-        await supabase.from('site_contact_messages').delete().eq('id', id);
+      if (!apiRes.ok) {
+        throw new Error(apiRes.error || 'Erro ao excluir mensagem no banco de dados.');
       }
-    } catch (dbErr) {
-      console.warn('Could not delete message from Supabase:', dbErr);
-    }
 
-    setStatusMsg({ type: 'success', text: 'Mensagem excluída com sucesso.' });
-    setTimeout(() => setStatusMsg({ type: null, text: '' }), 4000);
+      const updated = messages.filter(m => m.id !== id);
+      setMessages(updated);
+      localStorage.setItem('albuquerque_guerra_contact_messages', JSON.stringify(updated));
+      setStatusMsg({ type: 'success', text: 'Mensagem excluída com sucesso.' });
+      setTimeout(() => setStatusMsg({ type: null, text: '' }), 4000);
+    } catch (dbErr: any) {
+      setStatusMsg({ type: 'error', text: dbErr?.message || 'Erro ao excluir mensagem.' });
+    }
   };
 
   if (!settings) return null;

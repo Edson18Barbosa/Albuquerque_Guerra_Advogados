@@ -39,7 +39,7 @@ export const AdminLogin: React.FC = () => {
       }
 
       if (res.status === 404) {
-        setError('Serviço de autenticação indisponível localmente. Utilize o acesso publicado na Netlify ou netlify dev.');
+        setError('Serviço de autenticação temporariamente indisponível. Tente novamente em instantes.');
       } else {
         setError(data?.error || 'E-mail ou senha incorretos. Tente novamente ou use a opção Recuperar senha.');
       }
@@ -84,7 +84,7 @@ export const AdminLogin: React.FC = () => {
       } else if (res.status === 404) {
         setRecoveryMsg({
           type: 'error',
-          text: 'O envio seguro de recuperação requer o servidor publicado na Netlify (ou netlify dev).',
+          text: 'Serviço de recuperação temporariamente indisponível. Tente novamente em instantes.',
         });
       } else {
         setRecoveryMsg({

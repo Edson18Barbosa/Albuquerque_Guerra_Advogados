@@ -67,11 +67,14 @@ export async function verifyAdminSessionRemote(): Promise<{ valid: boolean; user
 }
 
 export async function adminDb<T = any>(params: {
-  action: 'select' | 'insert' | 'update' | 'upsert' | 'delete';
-  table: string;
+  action: 'select' | 'insert' | 'update' | 'upsert' | 'delete' | 'upload_media' | 'remove_media';
+  table?: string;
   data?: any;
   match?: Record<string, any>;
   order?: { column: string; ascending?: boolean };
+  path?: string;
+  base64?: string;
+  contentType?: string;
 }): Promise<{ ok: boolean; data?: T; unavailable?: boolean; error?: string }> {
   const session = getAdminSession();
   if (!session?.token) {

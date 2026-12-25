@@ -36,17 +36,15 @@ export const AdminSettings: React.FC = () => {
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(defaultSettings));
       setSettings(defaultSettings);
       
-      // Update via secure Admin API if possible
-      try {
-        const res = await adminDb({
-          action: 'upsert',
-          table: 'site_settings',
-          data: { id: 'global', ...defaultSettings },
-        });
-        if (!res.ok && res.unavailable) {
-          await supabase.from('site_settings').upsert({ id: 'global', ...defaultSettings });
-        }
-      } catch (err) {}
+      // Update via secure Admin API
+      const res = await adminDb({
+        action: 'upsert',
+        table: 'site_settings',
+        data: { id: 'global', ...defaultSettings },
+      });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao restaurar configurações no banco de dados.');
+      }
 
       setStatusMsg({ type: 'success', text: 'Todo o site foi restaurado para as configurações padrão!' });
       setTimeout(() => setStatusMsg({ type: null, text: '' }), 5000);

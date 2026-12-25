@@ -125,12 +125,10 @@ export const AdminGallery: React.FC = () => {
         span: form.span
       };
 
-      try {
-        const res = await adminDb({ action: 'upsert', table: 'site_gallery', data: payload });
-        if (!res.ok && res.unavailable) {
-          await supabase.from('site_gallery').upsert(payload);
-        }
-      } catch (err) {}
+      const res = await adminDb({ action: 'upsert', table: 'site_gallery', data: payload });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao salvar item da galeria no banco de dados.');
+      }
 
       let updated = [];
       if (selectedItem) {
@@ -155,12 +153,10 @@ export const AdminGallery: React.FC = () => {
   const handleDelete = async (id: string) => {
     if (!confirm('Deseja realmente excluir esta imagem da galeria?')) return;
     try {
-      try {
-        const res = await adminDb({ action: 'delete', table: 'site_gallery', match: { id } });
-        if (!res.ok && res.unavailable) {
-          await supabase.from('site_gallery').delete().eq('id', id);
-        }
-      } catch (err) {}
+      const res = await adminDb({ action: 'delete', table: 'site_gallery', match: { id } });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao excluir imagem da galeria no banco de dados.');
+      }
 
       const updated = items.filter(i => i.id !== id);
       setItems(updated);

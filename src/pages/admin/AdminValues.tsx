@@ -111,14 +111,12 @@ export const AdminValues: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      // 1. Try secure Admin API write
+      // 1. Save to database via authenticated Admin API
       for (const val of values) {
-        try {
-          const res = await adminDb({ action: 'upsert', table: 'site_values', data: val });
-          if (!res.ok && res.unavailable) {
-            await supabase.from('site_values').upsert(val);
-          }
-        } catch (dbErr) {}
+        const res = await adminDb({ action: 'upsert', table: 'site_values', data: val });
+        if (!res.ok) {
+          throw new Error(res.error || 'Erro ao salvar valores no banco de dados.');
+        }
       }
 
       localStorage.setItem(STORAGE_KEY, JSON.stringify(values));

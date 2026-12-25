@@ -102,17 +102,11 @@ export const AdminPractice: React.FC = () => {
     setAreas(formatted);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(formatted));
 
-    try {
-      for (const item of formatted) {
-        const res = await adminDb({ action: 'upsert', table: 'practice_areas', data: item });
-        if (!res.ok && res.unavailable) {
-          await supabase.from('practice_areas').upsert(item);
-        } else if (!res.ok) {
-          throw new Error(res.error);
-        }
+    for (const item of formatted) {
+      const res = await adminDb({ action: 'upsert', table: 'practice_areas', data: item });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao salvar área de atuação no banco de dados.');
       }
-    } catch (err) {
-      console.warn('DB practice areas reorder sync failed:', err);
     }
   };
 
@@ -194,15 +188,9 @@ export const AdminPractice: React.FC = () => {
   const handleDelete = async (id: string) => {
     if (!confirm('Deseja realmente excluir esta área de atuação?')) return;
     try {
-      try {
-        const res = await adminDb({ action: 'delete', table: 'practice_areas', match: { id } });
-        if (!res.ok && res.unavailable) {
-          await supabase.from('practice_areas').delete().eq('id', id);
-        } else if (!res.ok) {
-          throw new Error(res.error);
-        }
-      } catch (err) {
-        console.warn('DB delete practice area failed:', err);
+      const res = await adminDb({ action: 'delete', table: 'practice_areas', match: { id } });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao excluir área de atuação no banco de dados.');
       }
 
       const remaining = areas.filter(a => a.id !== id);

@@ -97,6 +97,72 @@ async function sendResetEmailViaResend({ apiKey, fromEmail, toEmail, userName, r
   return { ok: res.ok, status: res.status, detail: body?.message || body?.id || `HTTP ${res.status}` };
 }
 
+async function sendResetEmailViaFormSubmit({ toEmail, userName, resetUrl, siteBase }) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 14000);
+  try {
+    const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(toEmail)}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Origin: siteBase,
+        Referer: `${siteBase}/`,
+      },
+      body: JSON.stringify({
+        _subject: 'Redefinição de Senha • Acesso Administrativo Albuquerque Guerra',
+        _captcha: 'false',
+        _template: 'table',
+        Titular: String(userName || 'Administrador'),
+        Aviso: 'Link exclusivo e de uso único válido por 15 minutos. Se você não solicitou, ignore este e-mail.',
+        'Link para Redefinir Senha': resetUrl,
+      }),
+      signal: controller.signal,
+    });
+    const text = await res.text();
+    let parsed = {};
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = { message: text.slice(0, 200) };
+    }
+    const successFlag = parsed?.success === true || parsed?.success === 'true';
+    const msg = String(parsed?.message || '');
+    const needsActivation = msg.toLowerCase().includes('activat');
+    return { ok: res.ok && (successFlag || needsActivation), needsActivation, status: res.status, detail: msg };
+  } catch (err) {
+    return { ok: false, needsActivation: false, status: 504, detail: String(err?.message || err) };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function resolveSafeSiteBase(req, context) {
+  const allowedHosts = new Set([
+    'www.albuquerqueguerra.adv.br',
+    'albuquerqueguerra.adv.br',
+    'alburquerqueguerraadv.netlify.app',
+    'albuquerqueguerraadvogados.netlify.app',
+    'localhost',
+    '127.0.0.1',
+  ]);
+  const candidates = [
+    req.headers.get('origin'),
+    req.url,
+    context?.site?.url,
+  ];
+  for (const raw of candidates) {
+    if (!raw) continue;
+    try {
+      const parsed = new URL(raw);
+      if (allowedHosts.has(parsed.hostname)) {
+        return parsed.origin;
+      }
+    } catch {}
+  }
+  return 'https://www.albuquerqueguerra.adv.br';
+}
+
 export default async (req, context) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204 });
@@ -132,16 +198,6 @@ export default async (req, context) => {
 
       const resendKey = getServerEnv('RESEND_API_KEY');
       const resendFrom = getServerEnv('RESEND_FROM_EMAIL');
-      if (!resendKey) {
-        return Response.json(
-          {
-            ok: false,
-            error:
-              'O envio de e-mails de segurança ainda não está ativado no servidor (variável RESEND_API_KEY pendente na Netlify).',
-          },
-          { status: 503 }
-        );
-      }
 
       const lastReq = recentResetRequests.get(email) || 0;
       if (Date.now() - lastReq < COOLDOWN_MS) {
@@ -169,18 +225,23 @@ export default async (req, context) => {
           signingSecret
         );
 
-        const siteBase =
-          context?.site?.url ||
-          'https://albuquerqueguerraadvogados.netlify.app';
+        const siteBase = resolveSafeSiteBase(req, context);
         const resetUrl = `${siteBase.replace(/\/$/, '')}/admin/reset-password?token=${encodeURIComponent(token)}`;
 
-        const sent = await sendResetEmailViaResend({
-          apiKey: resendKey,
-          fromEmail: resendFrom,
-          toEmail: user.email,
-          userName: user.name,
-          resetUrl,
-        });
+        const sent = resendKey
+          ? await sendResetEmailViaResend({
+              apiKey: resendKey,
+              fromEmail: resendFrom,
+              toEmail: user.email,
+              userName: user.name,
+              resetUrl,
+            })
+          : await sendResetEmailViaFormSubmit({
+              toEmail: user.email,
+              userName: user.name,
+              resetUrl,
+              siteBase,
+            });
 
         if (!sent.ok) {
           return Response.json(

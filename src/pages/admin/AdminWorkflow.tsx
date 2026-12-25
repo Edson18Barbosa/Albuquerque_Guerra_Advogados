@@ -104,25 +104,19 @@ export const AdminWorkflow: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      // 1. Sync all current steps via Admin API (fallback on plain local Vite)
+      // 1. Sync all current steps via authenticated Admin API
       for (const step of steps) {
         const res = await adminDb({ action: 'upsert', table: 'site_workflow', data: step });
         if (!res.ok) {
-          if (res.unavailable) {
-            const { error } = await supabase.from('site_workflow').upsert(step);
-            if (error) throw error;
-          } else {
-            throw new Error(res.error || 'Erro ao salvar etapa.');
-          }
+          throw new Error(res.error || 'Erro ao salvar etapa no banco de dados.');
         }
       }
 
-      // 2. Delete removed steps via Admin API
+      // 2. Delete removed steps via authenticated Admin API
       for (const delId of deletedIds) {
         const res = await adminDb({ action: 'delete', table: 'site_workflow', match: { id: delId } });
-        if (!res.ok && res.unavailable) {
-          const { error } = await supabase.from('site_workflow').delete().eq('id', delId);
-          if (error) console.warn('Erro ao remover etapa do Supabase:', error);
+        if (!res.ok) {
+          throw new Error(res.error || 'Erro ao remover etapa do banco de dados.');
         }
       }
       setDeletedIds([]);

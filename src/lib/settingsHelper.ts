@@ -150,21 +150,7 @@ export const saveSiteSettings = async (settings: Partial<SiteSettings>): Promise
     return updated;
   }
 
-  if (!apiRes.unavailable) {
-    throw new Error(apiRes.error || 'Erro ao sincronizar configurações.');
-  }
-  
-  // Fallback for plain local Vite dev without Netlify Functions
-  const { error } = await supabase
-    .from('site_settings')
-    .upsert(record);
-
-  if (error) {
-    console.error('Error saving settings to Supabase:', error);
-    throw new Error(`Erro ao sincronizar com Supabase: ${error.message}`);
-  }
-  
-  return updated;
+  throw new Error(apiRes.error || 'Erro ao sincronizar configurações no banco de dados.');
 };
 
 export const getWhatsAppUrl = (

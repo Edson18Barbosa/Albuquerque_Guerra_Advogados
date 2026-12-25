@@ -91,7 +91,11 @@ export const getEvents = async (): Promise<Event[]> => {
 };
 
 export const saveEvent = async (event: Event): Promise<void> => {
-  // Save local
+  const apiRes = await adminDb({ action: 'upsert', table: 'site_events', data: event });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao salvar evento no banco de dados.');
+  }
+
   const currentEvents = await getEvents();
   const index = currentEvents.findIndex(e => e.id === event.id);
   
@@ -102,37 +106,15 @@ export const saveEvent = async (event: Event): Promise<void> => {
   }
   
   localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(currentEvents));
-
-  // Sync Supabase via authenticated admin endpoint
-  try {
-    const apiRes = await adminDb({ action: 'upsert', table: 'site_events', data: event });
-    if (apiRes.unavailable) {
-      const { error } = await supabase.from('site_events').upsert(event);
-      if (error) throw error;
-    } else if (!apiRes.ok) {
-      throw new Error(apiRes.error);
-    }
-  } catch (e) {
-    console.warn('Could not sync event update to Supabase:', e);
-  }
 };
 
 export const deleteEvent = async (id: string): Promise<void> => {
-  // Save local
+  const apiRes = await adminDb({ action: 'delete', table: 'site_events', match: { id } });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao excluir evento no banco de dados.');
+  }
+
   const currentEvents = await getEvents();
   const filtered = currentEvents.filter(e => e.id !== id);
   localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(filtered));
-
-  // Sync Supabase via authenticated admin endpoint
-  try {
-    const apiRes = await adminDb({ action: 'delete', table: 'site_events', match: { id } });
-    if (apiRes.unavailable) {
-      const { error } = await supabase.from('site_events').delete().eq('id', id);
-      if (error) throw error;
-    } else if (!apiRes.ok) {
-      throw new Error(apiRes.error);
-    }
-  } catch (e) {
-    console.warn('Could not sync event deletion to Supabase:', e);
-  }
 };

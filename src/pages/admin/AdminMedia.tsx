@@ -357,24 +357,17 @@ export const AdminMedia: React.FC = () => {
       const storagePath = `public/media-${Date.now()}.${fileExt}`;
       let publicUrl = '';
 
-      // 1. Try uploading to Supabase Storage
-      try {
-        const { error: uploadErr } = await supabase.storage
-          .from('site-media')
-          .upload(storagePath, uploadFile, { cacheControl: '3600', upsert: true });
-
-        if (uploadErr) throw uploadErr;
-
-        const { data: publicUrlData } = supabase.storage
-          .from('site-media')
-          .getPublicUrl(storagePath);
-        
-        publicUrl = publicUrlData.publicUrl;
-      } catch (storageErr) {
-        console.warn('Storage upload failed, falling back to Base64 data URL:', storageErr);
-        // Fallback to local Base64 URL so it still works on localhost
-        publicUrl = uploadPreview;
+      // 1. Upload via authenticated Admin API to cloud storage
+      const uploadRes = await adminDb<{ publicUrl: string; path: string }>({
+        action: 'upload_media',
+        path: storagePath,
+        base64: uploadPreview,
+        contentType: uploadFile.type || 'image/jpeg',
+      });
+      if (!uploadRes.ok || !uploadRes.data?.publicUrl) {
+        throw new Error(uploadRes.error || 'Erro ao enviar arquivo para o armazenamento.');
       }
+      publicUrl = uploadRes.data.publicUrl;
 
       // 2. Prepare database record
       const newRecord: MediaItem = {
@@ -401,19 +394,10 @@ export const AdminMedia: React.FC = () => {
         updated_at: new Date().toISOString()
       };
 
-      // 3. Try to save via Admin API first
-      try {
-        const res = await adminDb({ action: 'insert', table: 'media_library', data: newRecord });
-        if (!res.ok) {
-          if (res.unavailable) {
-            const { error: dbErr } = await supabase.from('media_library').insert(newRecord);
-            if (dbErr) throw dbErr;
-          } else {
-            throw new Error(res.error);
-          }
-        }
-      } catch (dbErr) {
-        console.warn('Database save failed, writing to localStorage only:', dbErr);
+      // 3. Save to media_library via authenticated Admin API
+      const res = await adminDb({ action: 'insert', table: 'media_library', data: newRecord });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao registrar imagem no banco de dados.');
       }
 
       // Update state & local storage anyway to ensure it stays active
@@ -488,27 +472,15 @@ export const AdminMedia: React.FC = () => {
         updated_at: new Date().toISOString()
       };
 
-      // 1. Try to update via Admin API first
-      try {
-        const res = await adminDb({
-          action: 'update',
-          table: 'media_library',
-          data: updatedFields,
-          match: { id: selectedItem.id },
-        });
-        if (!res.ok) {
-          if (res.unavailable) {
-            const { error: dbErr } = await supabase
-              .from('media_library')
-              .update(updatedFields)
-              .eq('id', selectedItem.id);
-            if (dbErr) throw dbErr;
-          } else {
-            throw new Error(res.error);
-          }
-        }
-      } catch (dbErr) {
-        console.warn('DB update failed, saving locally:', dbErr);
+      // 1. Update in media_library via authenticated Admin API
+      const res = await adminDb({
+        action: 'update',
+        table: 'media_library',
+        data: updatedFields,
+        match: { id: selectedItem.id },
+      });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao atualizar imagem no banco de dados.');
       }
 
       // Update state & localStorage
@@ -555,27 +527,20 @@ export const AdminMedia: React.FC = () => {
       const storagePath = `public/media-${Date.now()}.${fileExt}`;
       let newPublicUrl = '';
 
-      // 1. Upload new file
-      try {
-        const { error: uploadErr } = await supabase.storage
-          .from('site-media')
-          .upload(storagePath, replaceFile, { cacheControl: '3600', upsert: true });
+      // 1. Upload new file via authenticated Admin API
+      const uploadRes = await adminDb<{ publicUrl: string; path: string }>({
+        action: 'upload_media',
+        path: storagePath,
+        base64: replacePreview,
+        contentType: replaceFile.type || 'image/jpeg',
+      });
+      if (!uploadRes.ok || !uploadRes.data?.publicUrl) {
+        throw new Error(uploadRes.error || 'Erro ao enviar nova imagem.');
+      }
+      newPublicUrl = uploadRes.data.publicUrl;
 
-        if (uploadErr) throw uploadErr;
-
-        const { data: publicUrlData } = supabase.storage
-          .from('site-media')
-          .getPublicUrl(storagePath);
-        
-        newPublicUrl = publicUrlData.publicUrl;
-
-        // Delete old file from storage asynchronously
-        if (selectedItem.storage_path && !selectedItem.public_url.startsWith('http') && !selectedItem.public_url.startsWith('data:')) {
-          supabase.storage.from('site-media').remove([selectedItem.storage_path]);
-        }
-      } catch (storageErr) {
-        console.warn('Storage replace upload failed, using local Base64 URL:', storageErr);
-        newPublicUrl = replacePreview;
+      if (selectedItem.storage_path) {
+        adminDb({ action: 'remove_media', path: selectedItem.storage_path }).catch(() => {});
       }
 
       // Read dimensions of replaced file
@@ -594,27 +559,15 @@ export const AdminMedia: React.FC = () => {
           updated_at: new Date().toISOString()
         };
 
-        // Try to update DB via Admin API first
-        try {
-          const res = await adminDb({
-            action: 'update',
-            table: 'media_library',
-            data: updatedFields,
-            match: { id: selectedItem.id },
-          });
-          if (!res.ok) {
-            if (res.unavailable) {
-              const { error: dbErr } = await supabase
-                .from('media_library')
-                .update(updatedFields)
-                .eq('id', selectedItem.id);
-              if (dbErr) throw dbErr;
-            } else {
-              throw new Error(res.error);
-            }
-          }
-        } catch (dbErr) {
-          console.warn('DB replace update failed, updating locally:', dbErr);
+        // Update DB via authenticated Admin API
+        const res = await adminDb({
+          action: 'update',
+          table: 'media_library',
+          data: updatedFields,
+          match: { id: selectedItem.id },
+        });
+        if (!res.ok) {
+          throw new Error(res.error || 'Erro ao substituir imagem no banco de dados.');
         }
 
         // Reset image error states if it was broken
@@ -665,33 +618,17 @@ export const AdminMedia: React.FC = () => {
     try {
       // 1. Delete from Supabase Storage
       if (selectedItem.storage_path) {
-        try {
-          await supabase.storage.from('site-media').remove([selectedItem.storage_path]);
-        } catch (storageErr) {
-          console.warn('Could not delete file from Supabase storage:', storageErr);
-        }
+        await adminDb({ action: 'remove_media', path: selectedItem.storage_path }).catch(() => {});
       }
 
-      // 2. Delete from DB via Admin API first
-      try {
-        const res = await adminDb({
-          action: 'delete',
-          table: 'media_library',
-          match: { id: selectedItem.id },
-        });
-        if (!res.ok) {
-          if (res.unavailable) {
-            const { error: dbErr } = await supabase
-              .from('media_library')
-              .delete()
-              .eq('id', selectedItem.id);
-            if (dbErr) throw dbErr;
-          } else {
-            throw new Error(res.error);
-          }
-        }
-      } catch (dbErr) {
-        console.warn('Could not delete from Supabase DB, deleting locally:', dbErr);
+      // 2. Delete from DB via authenticated Admin API
+      const res = await adminDb({
+        action: 'delete',
+        table: 'media_library',
+        match: { id: selectedItem.id },
+      });
+      if (!res.ok) {
+        throw new Error(res.error || 'Erro ao excluir imagem do banco de dados.');
       }
 
       // Update state

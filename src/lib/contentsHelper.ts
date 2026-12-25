@@ -202,6 +202,10 @@ export const getArticles = async (): Promise<Article[]> => {
 };
 
 export const saveArticle = async (article: Article): Promise<void> => {
+  const apiRes = await adminDb({ action: 'upsert', table: 'site_articles', data: article });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao salvar artigo no banco de dados.');
+  }
   const current = await getArticles();
   const index = current.findIndex(a => a.id === article.id);
   if (index !== -1) {
@@ -210,28 +214,16 @@ export const saveArticle = async (article: Article): Promise<void> => {
     current.unshift(article);
   }
   localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(current));
-  try {
-    const apiRes = await adminDb({ action: 'upsert', table: 'site_articles', data: article });
-    if (apiRes.unavailable) {
-      await supabase.from('site_articles').upsert(article);
-    }
-  } catch (e) {
-    console.warn('Error syncing article to Supabase:', e);
-  }
 };
 
 export const deleteArticle = async (id: string): Promise<void> => {
+  const apiRes = await adminDb({ action: 'delete', table: 'site_articles', match: { id } });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao excluir artigo no banco de dados.');
+  }
   const current = await getArticles();
   const filtered = current.filter(a => a.id !== id);
   localStorage.setItem(ARTICLES_STORAGE_KEY, JSON.stringify(filtered));
-  try {
-    const apiRes = await adminDb({ action: 'delete', table: 'site_articles', match: { id } });
-    if (apiRes.unavailable) {
-      await supabase.from('site_articles').delete().eq('id', id);
-    }
-  } catch (e) {
-    console.warn('Error deleting article from Supabase:', e);
-  }
 };
 
 // ================= VIDEOS CRUD =================
@@ -239,8 +231,23 @@ export const getVideoAds = async (): Promise<VideoAd[]> => {
   try {
     const { data, error } = await supabase.from('site_video_ads').select('*').order('created_at', { ascending: false });
     if (!error && data) {
-      localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(data));
-      return data;
+      const normalized: VideoAd[] = data.map((row: any) => ({
+        id: row.id,
+        title: row.title || '',
+        description: row.description || '',
+        video_url: row.video_url || '',
+        thumbnail_url: row.thumbnail_url || '',
+        target_campaign: row.target_campaign || 'Institucional',
+        cta_text: row.cta_text ?? row.button_text ?? '',
+        cta_link: row.cta_link ?? row.button_url ?? '',
+        platform: row.platform || 'YouTube',
+        is_active: row.is_active !== false,
+        is_featured: Boolean(row.is_featured),
+        views_count: row.views_count || '',
+        created_at: row.created_at || new Date().toISOString(),
+      }));
+      localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(normalized));
+      return normalized;
     }
   } catch (e) {
     console.warn('Error fetching video ads from Supabase:', e);
@@ -252,11 +259,29 @@ export const getVideoAds = async (): Promise<VideoAd[]> => {
 };
 
 export const saveVideoAd = async (video: VideoAd): Promise<void> => {
-  const current = await getVideoAds();
   const formattedVideo: VideoAd = {
     ...video,
     video_url: formatEmbedUrl(video.video_url)
   };
+  const apiRes = await adminDb({
+    action: 'upsert',
+    table: 'site_video_ads',
+    data: {
+      id: formattedVideo.id,
+      title: formattedVideo.title,
+      description: formattedVideo.description,
+      video_url: formattedVideo.video_url,
+      thumbnail_url: formattedVideo.thumbnail_url,
+      button_text: formattedVideo.cta_text,
+      button_url: formattedVideo.cta_link,
+      is_active: formattedVideo.is_active,
+      created_at: formattedVideo.created_at,
+    },
+  });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao salvar vídeo no banco de dados.');
+  }
+  const current = await getVideoAds();
   const index = current.findIndex(v => v.id === formattedVideo.id);
   if (index !== -1) {
     current[index] = formattedVideo;
@@ -264,28 +289,16 @@ export const saveVideoAd = async (video: VideoAd): Promise<void> => {
     current.unshift(formattedVideo);
   }
   localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(current));
-  try {
-    const apiRes = await adminDb({ action: 'upsert', table: 'site_video_ads', data: formattedVideo });
-    if (apiRes.unavailable) {
-      await supabase.from('site_video_ads').upsert(formattedVideo);
-    }
-  } catch (e) {
-    console.warn('Error syncing video ad to Supabase:', e);
-  }
 };
 
 export const deleteVideoAd = async (id: string): Promise<void> => {
+  const apiRes = await adminDb({ action: 'delete', table: 'site_video_ads', match: { id } });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao excluir vídeo no banco de dados.');
+  }
   const current = await getVideoAds();
   const filtered = current.filter(v => v.id !== id);
   localStorage.setItem(VIDEOS_STORAGE_KEY, JSON.stringify(filtered));
-  try {
-    const apiRes = await adminDb({ action: 'delete', table: 'site_video_ads', match: { id } });
-    if (apiRes.unavailable) {
-      await supabase.from('site_video_ads').delete().eq('id', id);
-    }
-  } catch (e) {
-    console.warn('Error deleting video ad from Supabase:', e);
-  }
 };
 
 // ================= GOOGLE REVIEWS CRUD =================
@@ -312,6 +325,10 @@ export const getGoogleReviews = async (): Promise<GoogleReview[]> => {
 };
 
 export const saveGoogleReview = async (review: GoogleReview): Promise<void> => {
+  const apiRes = await adminDb({ action: 'upsert', table: 'site_google_reviews', data: review });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao salvar avaliação no banco de dados.');
+  }
   const current = await getGoogleReviews();
   const index = current.findIndex(r => r.id === review.id);
   if (index !== -1) {
@@ -320,26 +337,14 @@ export const saveGoogleReview = async (review: GoogleReview): Promise<void> => {
     current.unshift(review);
   }
   localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(current));
-  try {
-    const apiRes = await adminDb({ action: 'upsert', table: 'site_google_reviews', data: review });
-    if (apiRes.unavailable) {
-      await supabase.from('site_google_reviews').upsert(review);
-    }
-  } catch (e) {
-    console.warn('Error syncing review to Supabase:', e);
-  }
 };
 
 export const deleteGoogleReview = async (id: string): Promise<void> => {
+  const apiRes = await adminDb({ action: 'delete', table: 'site_google_reviews', match: { id } });
+  if (!apiRes.ok) {
+    throw new Error(apiRes.error || 'Erro ao excluir avaliação no banco de dados.');
+  }
   const current = await getGoogleReviews();
   const filtered = current.filter(r => r.id !== id);
   localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(filtered));
-  try {
-    const apiRes = await adminDb({ action: 'delete', table: 'site_google_reviews', match: { id } });
-    if (apiRes.unavailable) {
-      await supabase.from('site_google_reviews').delete().eq('id', id);
-    }
-  } catch (e) {
-    console.warn('Error deleting review from Supabase:', e);
-  }
 };
