@@ -190,7 +190,7 @@ export const Footer: React.FC = () => {
             <p className="text-[11px] text-[#F6F3EC]/40">
               Desenvolvido por{' '}
               <a 
-                href="https://www.instagram.com/edsonrosaa/" 
+                href="https://ebsolucoes.netlify.app/" 
                 target="_blank" 
                 rel="noopener noreferrer" 
                 className="hover:text-[#D8CBB3] underline transition-colors"
